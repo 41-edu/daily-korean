@@ -1,0 +1,147 @@
+const S=id=>document.getElementById(id);
+const h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=v=>{try{const u=new URL(v);return u.protocol==='https:'?h(u.href):'#'}catch{return '#'}};
+const mediaUrl=v=>{
+ try{
+  if(typeof v!=='string'||!v.trim())return '';
+  const raw=v.trim(), u=new URL(raw,location.href);
+  if(u.username||u.password||!/\.(?:mp4|webm|ogv)$/i.test(u.pathname))return '';
+  if(/^media\/[A-Za-z0-9_./-]+$/i.test(raw)&&!raw.includes('..')&&u.origin===location.origin)return u.href;
+  if(u.protocol==='https:'&&!/(^|\.)(?:youtube(?:-nocookie)?\.com|youtu\.be|googlevideo\.com)$/i.test(u.hostname))return u.href;
+ }catch{}
+ return '';
+};
+const state={items:[],current:null};
+function get(k,f){try{return JSON.parse(localStorage.getItem('korean/pages/v1/'+k))??f}catch{return f}}
+function save(k,v){try{localStorage.setItem('korean/pages/v1/'+k,JSON.stringify(v));return true}catch{return false}}
+function nav(){
+ const out=state.items.map(v=>'<button type="button" data-lesson="'+h(v.id)+'" aria-current="'+String(v.id===state.current?.id)+'"><span class="minor">'+h(v.date+' · '+v.kind)+'</span><br>'+h(v.title)+'</button>').join('');
+ S('archive').innerHTML=out;S('archiveMobile').innerHTML=out;
+ S('archiveAside').hidden=state.items.length<2;S('archiveAside').parentElement.classList.toggle('single',state.items.length<2);
+}
+const detailNames=['词汇与原形','语法怎么用','语气与场景','发音与跟读'];
+let timedDisposer=null;
+const stamp=(n,precise=false)=>{const ticks=Math.floor(n*(precise?10:1));const sec=precise?Math.floor(ticks/10):ticks;return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+(precise?'.'+ticks%10:'')};
+function timedPanel(d){
+ const t=d.timedVideo;
+ const playable=mediaUrl(t.mediaUrl);
+ if(!playable)return '<section class="panel"><p role="alert">此课原视频地址不可用。</p></section>';
+ const video='<div class="video"><video id="timedNative" src="'+h(playable)+'" controls playsinline preload="metadata" aria-label="'+h(d.videoTitle)+'"></video></div>';
+ const list=t.segments.map((r,i)=>'<button type="button" class="cue" aria-current="'+String(i===0)+'" data-cue="'+i+'"><time>'+stamp(r.start,true)+'</time><span'+(r.mode==='guide'?'':' lang="ko"')+'>'+h(r.ko)+'</span></button>').join('');
+ return '<section class="panel timed" id="timedPanel"><span class="pill">'+('全片逐句精听 · '+stamp(t.duration))+'</span><h2>'+h(d.videoTitle)+'</h2><p>'+h(d.listening)+'</p>'+
+ '<div class="timed-grid"><div class="timed-player">'+video+'<div class="timed-controls"><button type="button" class="soft" id="cuePrev" disabled>上一句</button><button type="button" class="soft" id="cuePlay" disabled>播放本句</button><button type="button" class="soft" id="cueNext" disabled>下一句</button><button type="button" class="soft" id="cuePause" disabled>暂停</button></div>'+
+ '<div class="timed-controls"><button type="button" class="soft" id="cueLoop" aria-pressed="false">单句循环</button><button type="button" class="soft" id="cueAll" disabled>连续播放</button><button type="button" class="soft" id="hideTranscript" aria-pressed="false">盲听：隐藏台词</button><label class="minor">速度 <select id="cueSpeed"><option value="1">1×</option><option value="0.75">0.75×</option></select></label></div><p class="minor timed-status" id="cueStatus" role="status">正在读取原视频…</p></div>'+
+ '<div class="timed-listbox" id="cueListBox"><p class="minor">'+('原声句子 · '+t.segments.length+' 句')+'</p><div class="timed-list" id="cueList" aria-label="原声句子">'+list+'</div></div></div>'+
+ '<article id="cueDetail" class="line timed-detail" aria-label="这一句的详解"></article><p class="minor timed-credit">'+h(d.source)+' · <a href="'+url(d.videoUrl)+'" target="_blank" rel="noopener noreferrer">原视频及出处</a> · <a href="'+url(t.licenseUrl)+'" target="_blank" rel="noopener noreferrer">'+h(t.license)+'</a></p></section>';
+}
+function mountTimed(t){
+ const rows=t.segments;
+ const vid=S('timedNative'), panel=S('timedPanel'), list=S('cueList');
+ const prev=S('cuePrev'),next=S('cueNext'),play=S('cuePlay'),pause=S('cuePause'),all=S('cueAll'),loopBtn=S('cueLoop'),speed=S('cueSpeed'),detail=S('cueDetail'),status=S('cueStatus');
+ let ready=false,dead=false,i=0,mode='native',loop=false,guard=0,starting=false;
+ const setStatus=s=>{if(status.textContent!==s)status.textContent=s};
+ const update=(j,scroll)=>{
+  i=j;const r=rows[i],b=list.children[i];
+  Array.from(list.children).forEach((x,k)=>x.setAttribute('aria-current',String(i===k)));
+  if(scroll&&b){
+   const v=b.getBoundingClientRect(),w=list.getBoundingClientRect();
+   if(v.top<w.top)list.scrollTop-=w.top-v.top+4;
+   if(v.bottom>w.bottom)list.scrollTop+=v.bottom-w.bottom+4;
+  }
+  detail.innerHTML='<p class="minor">第 '+(i+1)+' / '+rows.length+' 句 · '+stamp(r.start,true)+'–'+stamp(r.end,true)+'</p><h3'+(r.mode==='guide'?'':' lang="ko"')+'>'+h(r.ko)+'</h3><p class="translation">'+h(r.zh)+'</p><dl>'+r.notes.map((n,k)=>'<dt>'+h(detailNames[k])+'</dt><dd>'+h(n)+'</dd>').join('')+'</dl>';
+  prev.disabled=!ready||i===0;next.disabled=!ready||i===rows.length-1;
+ };
+ const setReady=()=>{
+  if(dead)return;ready=true;play.disabled=pause.disabled=all.disabled=false;update(i,false);setStatus('点一句，听原视频里的真人发音。');
+ };
+ const applySpeed=()=>{vid.playbackRate=Number(speed.value);};
+ const halt=(message='已暂停。')=>{
+  mode='native';starting=false;
+  vid.pause();
+  setStatus(message);
+ };
+ const start=(j,m)=>{
+  if(!ready||!rows[j])return;
+  
+  mode=m;starting=true;guard=performance.now()+1800;
+  update(j,true);
+  const a=m==='all'?0:rows[j].start;
+  setStatus(m==='all'?'正连续播放原声。':loop?'正在循环本句。':'正在播放本句原声。');
+  vid.currentTime=a;applySpeed();vid.play().catch(()=>{starting=false;setStatus('未能开始播放，请再点一次，或打开原视频。')});
+ };
+ const tick=()=>{
+  if(!ready||dead)return;
+  const now=vid.currentTime,r=rows[i],active=!vid.paused&&!vid.ended;
+  if(mode==='one'){
+   if(starting){
+    if(!vid.seeking&&active&&now>=r.start-.35&&now<r.end)starting=false;
+    else if(performance.now()<guard)return;
+    else starting=false;
+   }
+   if(active&&now<r.end-.023)return;
+   if(now>=r.end-.023){if(loop)start(i,'one');else halt('本句已播完。轮到你跟读。');}
+  }else if(active){
+   const j=rows.findIndex(r=>now>=r.start-.06&&now<r.end);
+   if(j>=0&&j!==i)update(j,true);
+  }
+ };
+ const finished=()=>{
+  if(mode==='one'&&loop){start(i,'one');return}
+  halt(mode==='one'?'本句已播完。轮到你跟读。':'全片播放结束。');
+ };
+ const fail=()=>{if(dead)return;ready=false;play.disabled=pause.disabled=all.disabled=true;update(i,false);setStatus('原视频未能加载，请打开原视频；仍可点击句子查看详解。')};
+ panel.onclick=e=>{
+  const c=e.target.closest('[data-cue]');
+  if(c){if(ready)start(Number(c.dataset.cue),'one');else update(Number(c.dataset.cue),false)}
+ };
+ prev.onclick=()=>start(i-1,'one');next.onclick=()=>start(i+1,'one');play.onclick=()=>start(i,'one');pause.onclick=()=>halt();
+ all.onclick=()=>start(0,'all');
+ loopBtn.onclick=()=>{loop=!loop;loopBtn.setAttribute('aria-pressed',String(loop));setStatus(loop?'已开启单句循环。点一句开始。':'已关闭单句循环。');};
+ speed.onchange=applySpeed;
+ const hide=S('hideTranscript'),box=S('cueListBox');
+ if(hide&&box)hide.onclick=()=>{
+  const active=hide.getAttribute('aria-pressed')!=='true';
+  hide.setAttribute('aria-pressed',String(active));
+  box.hidden=detail.hidden=active;
+  hide.textContent=active?'显示台词与详解':'盲听：隐藏台词';
+ };
+ if(vid){
+  vid.addEventListener('loadedmetadata',setReady);
+  vid.addEventListener('error',fail);
+  vid.addEventListener('ended',finished);
+  if(vid.readyState>=1)setReady();
+ }else return;
+ update(0,false);
+ const interval=setInterval(tick,45),timeout=setTimeout(()=>{if(!ready)fail()},15000);
+ timedDisposer=()=>{dead=true;clearInterval(interval);clearTimeout(timeout);vid.pause()};
+}
+function referencePanel(d){return '<section class="panel"><span class="pill">原课参考 · 非完整视频课</span><h2>'+h(d.videoTitle)+'</h2><p>'+h(d.listening)+'</p><p class="minor">'+h(d.source)+'</p><p><a href="'+url(d.videoUrl)+'" target="_blank" rel="noopener noreferrer">查看原片出处</a></p></section>';}
+function show(d){
+ 
+ timedDisposer?.();timedDisposer=null;
+ S('day').textContent=d.date+' · '+d.kind+' · '+d.minutes+' 分钟';S('title').textContent=d.title;S('subtitle').textContent=d.korean||d.title;
+ const highlights=d.highlights?.length?'<section class="panel highlights"><h2>这支片值得记的表达</h2><dl>'+d.highlights.map(r=>'<dt lang="ko">'+h(r[0])+'</dt><dd>'+h(r[1])+'</dd>').join('')+'</dl></section>':'';
+ S('lesson').innerHTML=(d.timedVideo?timedPanel(d):referencePanel(d))+highlights+
+ '<section class="panel"><h2>开口练习</h2><p>'+h(d.speaking)+'</p></section>'+
+ '<section class="panel"><h2>今日写作</h2><p>'+h(d.writing)+'</p><label class="minor" for="draft">我的韩语草稿</label><textarea id="draft" lang="ko" placeholder="在这里写韩语…"></textarea><div class="buttons"><button class="soft" id="copy" type="button">复制作业</button><span class="minor" id="saveState" role="status">仅保存于本浏览器，可复制到聊天里批改。</span></div></section>'+
+ (d.answers?'<section class="panel"><details><summary>客观题参考答案</summary><p>'+h(d.answers)+'</p></details></section>':'');
+ S('draft').value=get('draft/'+d.id,'');
+ S('draft').oninput=e=>{S('saveState').textContent=save('draft/'+d.id,e.target.value)?'已保存于本浏览器。':'无法保存，请先复制。'};
+ S('copy').onclick=async()=>{const v=S('draft').value;if(!v.trim()){S('saveState').textContent='先写点什么再复制。';return}try{await navigator.clipboard.writeText('这是「'+d.title+'」的韩语作业，请逐句批改并保留原意：'+String.fromCharCode(10)+v);S('saveState').textContent='已复制。贴到聊天里即可批改。'}catch{S('draft').select();S('saveState').textContent='已选中文字，请手动复制。'}};
+ if(d.timedVideo&&S('timedNative')) mountTimed(d.timedVideo);
+}
+function openLesson(id,update=true){
+ const d=state.items.find(x=>x.date===id);
+ if(!d)return;
+ state.current=d;show(d);nav();
+ if(update){location.hash=id;S('compact').open=false;S('subtitle').scrollIntoView({block:'nearest'});}
+}
+window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id!==state.current?.date)openLesson(id,false);});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lesson]');if(b)openLesson(b.dataset.lesson)});
+(async()=>{try{
+ const r=await fetch('./lessons.json',{cache:'no-cache'});if(!r.ok)throw Error();
+ const data=await r.json();if(!Array.isArray(data.lessons))throw Error();
+ state.items=data.lessons.filter(d=>d&&/^\d{4}-\d{2}-\d{2}$/.test(d.date)).map(d=>({...d,id:d.date})).sort((a,b)=>b.date.localeCompare(a.date));
+ const id=location.hash.slice(1);nav();if(!state.items.length){S('subtitle').textContent='暂无课程';S('lesson').innerHTML='<p class="panel">首节完整课程准备中。</p>';return;}
+ openLesson(state.items.some(x=>x.date===id)?id:state.items[0].date,false)
+}catch{S('subtitle').textContent='暂时无法加载课程';S('lesson').innerHTML='<p class="panel" role="alert">请刷新页面重试。</p>'}})();
