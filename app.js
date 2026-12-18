@@ -5,7 +5,8 @@ const mediaUrl=v=>{
  try{
   if(typeof v!=='string'||!v.trim())return '';
   const raw=v.trim(), u=new URL(raw,location.href);
-  if(u.username||u.password||!/\.(?:mp4|webm|ogv)$/i.test(u.pathname))return '';
+  const officialMuseum=u.origin==='https://www.museum.go.kr'&&/^\/attach\/jfile\/\d{6}\/\d{2}\/\d{8}[A-Za-z0-9]+$/.test(u.pathname)&&!u.search&&!u.hash;
+  if(u.username||u.password||(!officialMuseum&&!/\.(?:mp4|webm|ogv)$/i.test(u.pathname)))return '';
   if(/^media\/[A-Za-z0-9_./-]+$/i.test(raw)&&!raw.includes('..')&&u.origin===location.origin)return u.href;
   if(u.protocol==='https:'&&!/(^|\.)(?:youtube(?:-nocookie)?\.com|youtu\.be|googlevideo\.com)$/i.test(u.hostname))return u.href;
  }catch{}
