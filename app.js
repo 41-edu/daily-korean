@@ -20,7 +20,6 @@ function nav(){
  S('archive').innerHTML=out;S('archiveMobile').innerHTML=out;
  S('archiveAside').hidden=state.items.length<2;S('archiveAside').parentElement.classList.toggle('single',state.items.length<2);
 }
-const detailNames=['词汇与原形','语法怎么用','语气与场景','发音与跟读'];
 const roles=new Set(['topic','subject','object','modifier','adverbial','predicate','connector','complement','other']);
 const nonblank=v=>typeof v==='string'&&v.trim()!=='';
 function annotatedSentence(a){
@@ -73,7 +72,7 @@ function mountTimed(t){
    if(v.top<w.top)list.scrollTop-=w.top-v.top+4;
    if(v.bottom>w.bottom)list.scrollTop+=v.bottom-w.bottom+4;
   }
-  detail.innerHTML='<p class="minor">第 '+(i+1)+' / '+rows.length+' 句 · '+stamp(r.start,true)+'–'+stamp(r.end,true)+'</p><h3'+(r.mode==='guide'?'':' lang="ko"')+'>'+h(r.ko)+'</h3><p class="translation">'+h(r.zh)+'</p>'+annotatedSentence(r.analysis)+'<dl>'+r.notes.map((n,k)=>'<dt>'+h(detailNames[k])+'</dt><dd>'+h(n)+'</dd>').join('')+'</dl>';
+  detail.innerHTML='<p class="minor">第 '+(i+1)+' / '+rows.length+' 句 · '+stamp(r.start,true)+'–'+stamp(r.end,true)+'</p><h3'+(r.mode==='guide'?'':' lang="ko"')+'>'+h(r.ko)+'</h3><p class="translation">'+h(r.zh)+'</p>'+annotatedSentence(r.analysis);
   prev.disabled=!ready||i===0;next.disabled=!ready||i===rows.length-1;
  };
  const setReady=()=>{
