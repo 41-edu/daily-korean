@@ -21,6 +21,30 @@ function nav(){
  S('archiveAside').hidden=state.items.length<2;S('archiveAside').parentElement.classList.toggle('single',state.items.length<2);
 }
 const detailNames=['词汇与原形','语法怎么用','语气与场景','发音与跟读'];
+const roles=new Set(['topic','subject','object','modifier','adverbial','predicate','connector','complement','other']);
+const nonblank=v=>typeof v==='string'&&v.trim()!=='';
+function annotatedSentence(a){
+ if(!a||typeof a!=='object')return '';
+ const groups=(Array.isArray(a.groups)?a.groups:[]).flatMap(g=>{
+  if(!g||!Array.isArray(g.words))return [];
+  const words=g.words.filter(w=>w&&nonblank(w.form)).map(w=>{
+   const meaning=nonblank(w.meaning)?'<span class="syntax-gloss">（'+h(w.meaning.trim())+'）</span>':'';
+   const lemma=nonblank(w.lemma)&&w.lemma.trim()!==w.form.trim()?'<span class="syntax-lemma">原形 <span lang="ko">'+h(w.lemma.trim())+'</span></span>':'';
+   return '<span class="syntax-token"><span lang="ko" class="syntax-form">'+h(w.form)+'</span>'+meaning+lemma+'</span>';
+  }).join(' ');
+  if(!words)return [];
+  const tone=roles.has(g.tone)?g.tone:'other',role=nonblank(g.role)?g.role.trim():'其他成分';
+  return ['<li class="syntax-group syntax-'+tone+'"><span class="syntax-role">'+h(role)+'</span><span class="syntax-words">'+words+'</span></li>'];
+ }).join('');
+ const grammar=(Array.isArray(a.grammar)?a.grammar:[]).flatMap(g=>g&&nonblank(g.form)&&nonblank(g.explanation)?['<dt lang="ko">'+h(g.form.trim())+'</dt><dd>'+h(g.explanation.trim())+'</dd>']:[]).join('');
+ const omitted=nonblank(a.omission)?'<p class="syntax-omission"><strong>原句省略：</strong>'+h(a.omission.trim())+'</p>':'';
+ if(!groups&&!grammar&&!omitted)return '';
+ return '<section class="syntax-analysis" aria-label="逐词与句法">'+
+ '<h4>逐词与句法</h4>'+
+ (groups?'<ul class="syntax-groups" aria-label="按原句顺序标出句子成分">'+groups+'</ul>':'')+
+ (grammar?'<h5>语法结构</h5><dl class="syntax-grammar">'+grammar+'</dl>':'')+omitted+'</section>';
+}
+
 let timedDisposer=null;
 const stamp=(n,precise=false)=>{const ticks=Math.floor(n*(precise?10:1));const sec=precise?Math.floor(ticks/10):ticks;return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+(precise?'.'+ticks%10:'')};
 function timedPanel(d){
@@ -49,7 +73,7 @@ function mountTimed(t){
    if(v.top<w.top)list.scrollTop-=w.top-v.top+4;
    if(v.bottom>w.bottom)list.scrollTop+=v.bottom-w.bottom+4;
   }
-  detail.innerHTML='<p class="minor">第 '+(i+1)+' / '+rows.length+' 句 · '+stamp(r.start,true)+'–'+stamp(r.end,true)+'</p><h3'+(r.mode==='guide'?'':' lang="ko"')+'>'+h(r.ko)+'</h3><p class="translation">'+h(r.zh)+'</p><dl>'+r.notes.map((n,k)=>'<dt>'+h(detailNames[k])+'</dt><dd>'+h(n)+'</dd>').join('')+'</dl>';
+  detail.innerHTML='<p class="minor">第 '+(i+1)+' / '+rows.length+' 句 · '+stamp(r.start,true)+'–'+stamp(r.end,true)+'</p><h3'+(r.mode==='guide'?'':' lang="ko"')+'>'+h(r.ko)+'</h3><p class="translation">'+h(r.zh)+'</p>'+annotatedSentence(r.analysis)+'<dl>'+r.notes.map((n,k)=>'<dt>'+h(detailNames[k])+'</dt><dd>'+h(n)+'</dd>').join('')+'</dl>';
   prev.disabled=!ready||i===0;next.disabled=!ready||i===rows.length-1;
  };
  const setReady=()=>{

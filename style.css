@@ -2,3 +2,28 @@
 
 .timed-grid:has(.timed-listbox[hidden]){grid-template-columns:minmax(0,1fr)}.timed-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start;margin:14px 0}.timed-player .video{margin:0 0 9px}.timed .video video{display:block;width:100%;height:100%;background:#142b33}.timed .soft[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}.timed-controls{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.timed-controls select{font:inherit;max-width:100%;border:1px solid var(--line);color:var(--ink);background:white;padding:5px 6px;border-radius:6px}.timed-controls button:disabled{opacity:.58;cursor:default}.timed-list{display:grid;gap:5px;overflow:auto;max-height:315px;overscroll-behavior:contain;padding:3px}.cue{background:#f7fafb;color:var(--ink);display:flex;text-align:left;gap:9px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;line-height:1.45;min-height:44px}.cue[aria-current=true]{background:#e2f2eb;border-color:#448b76;box-shadow:inset 3px 0 #116858}.cue time{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.86rem;white-space:nowrap}.cue span{overflow-wrap:anywhere}.timed-detail{padding:13px 14px;background:#f4f8fa;border:1px solid var(--line);border-radius:10px}.timed-detail h3{margin:0}.timed-detail[hidden]{display:none}.timed-status{min-height:1.7em}.timed-credit{margin-top:10px}.timed-listbox>p{margin:0 0 5px}.timed .soft{min-height:44px}.timed-controls label{display:inline-flex;align-items:center;gap:4px}@media(max-width:900px){.timed-grid{grid-template-columns:minmax(0,1fr)}.timed-list{max-height:180px}}
 .layout.single{grid-template-columns:minmax(0,1fr)}[hidden]{display:none!important}.highlights dl{margin:.25rem 0;display:grid;grid-template-columns:minmax(9rem,max-content) minmax(0,1fr);gap:.5rem .85rem}.highlights dd{margin:0}.highlights dt{font-weight:750;color:var(--accent)}@media(max-width:500px){.highlights dl{grid-template-columns:minmax(0,1fr);gap:.15rem}.highlights dd{margin:0 0 .65rem}}
+
+/* Text role labels and underlines make the structure legible without color. */
+.syntax-analysis{margin:1rem 0;padding:clamp(.7rem,2.5vw,1rem);background:#fff;border:1px solid var(--line);border-radius:.65rem;min-width:0}
+.syntax-analysis h4,.syntax-analysis h5{margin:0 0 .5rem;color:var(--ink);font-size:1rem;line-height:1.4}
+.syntax-analysis h5{margin-top:.8rem}
+.syntax-groups{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:stretch;gap:.55rem}
+.syntax-group{--role-ink:#374151;--role-bg:#f3f4f6;display:flex;flex-direction:column;align-items:flex-start;gap:.25rem;border-bottom:.15rem solid var(--role-ink);border-radius:.35rem;background:var(--role-bg);color:var(--role-ink);padding:.35rem .55rem .4rem;max-width:100%;min-width:0}
+.syntax-topic{--role-ink:#174b86;--role-bg:#eaf4ff}
+.syntax-subject{--role-ink:#17604a;--role-bg:#e8f7ef}
+.syntax-object{--role-ink:#694090;--role-bg:#f5edff}
+.syntax-modifier{--role-ink:#704609;--role-bg:#fff3d9}
+.syntax-adverbial{--role-ink:#0d5965;--role-bg:#e7f7f8}
+.syntax-predicate{--role-ink:#8c2640;--role-bg:#ffeef3}
+.syntax-connector{--role-ink:#7a3e11;--role-bg:#fff0e4}
+.syntax-complement{--role-ink:#50469a;--role-bg:#f1efff}
+.syntax-role{font-size:.77rem;line-height:1.45;font-weight:750;letter-spacing:.02em;overflow-wrap:anywhere}
+.syntax-words{display:flex;flex-wrap:wrap;gap:.25rem .55rem;align-items:baseline;min-width:0;max-width:100%}
+.syntax-token{max-width:100%;min-width:0;line-height:1.55;overflow-wrap:anywhere}
+.syntax-form{font-weight:700;text-decoration:underline;text-decoration-color:var(--role-ink);text-underline-offset:.16em;text-decoration-thickness:.08em}
+.syntax-gloss,.syntax-lemma{color:#394851;font-size:.88em}
+.syntax-lemma{display:block;font-size:.72rem;line-height:1.3}
+.syntax-analysis .syntax-grammar{margin:.25rem 0 .5rem}
+.syntax-analysis .syntax-grammar dt{overflow-wrap:anywhere}
+.syntax-analysis .syntax-omission{border-left:.2rem solid #506471;padding-left:.55rem;margin:.7rem 0 0;overflow-wrap:anywhere}
+@media(max-width: 430px){.syntax-group{padding-inline:.4rem}.syntax-groups{gap:.4rem}}
