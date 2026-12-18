@@ -32,5 +32,12 @@
         ]
       ]
     }
-  ]
+  ],
+  "selectionPolicy": {
+    "earliestPublicationDate": "2025-01-01",
+    "preferRecentDays": 90,
+    "maxVideoSeconds": 180,
+    "requiresLogin": false,
+    "requiresFullCoverage": true
+  }
 }
