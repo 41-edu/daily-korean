@@ -143,11 +143,18 @@ function referencePanel(d){return '<section class="panel"><span class="pill">原
 function oralPanel(d){
  const o=d.oralPractice;if(!o||!nonblank(o.promptKo)||!nonblank(o.mission))return '';
  const media=!d.timedVideo&&url(d.videoUrl)!=='#'?'<p><a href="'+url(d.videoUrl)+'" target="_blank" rel="noopener noreferrer">听官方原声</a>'+ (nonblank(o.mediaLabel)?' · '+h(o.mediaLabel):'')+'</p>':'';
+ let player='';
+ try{
+  const a=new URL(o.audioUrl);
+  if(a.origin==='https://sphinx.acast.com'&&!a.username&&!a.password&&!a.search&&!a.hash&&/^\/p\/open\/s\/[a-f0-9]{24}\/e\/[a-f0-9]{24}\/media\.mp3$/.test(a.pathname)){
+   player='<audio controls preload="none" style="display:block;width:100%;max-width:36rem" src="'+h(a.href)+'" aria-label="播客原声"></audio>';
+  }
+ }catch{}
  const intro=!d.timedVideo&&nonblank(d.listening)?'<p>'+h(d.listening)+'</p>':'';
  const steps=(Array.isArray(o.steps)?o.steps:[]).filter(nonblank).map(x=>'<li>'+h(x)+'</li>').join('');
  const sample=nonblank(o.exampleKo)?'<details><summary>说完再看参考说法</summary><p lang="ko">'+h(o.exampleKo)+'</p>'+(nonblank(o.exampleZh)?'<p class="minor">'+h(o.exampleZh)+'</p>':'')+'</details>':'';
  return '<section class="panel" aria-label="今天开口练"><span class="pill">'+(o.practiceOnly?'原创对话练习 · 无原声素材':'口语实战')+'</span><h2>今天开口练</h2>'+
- (nonblank(o.scene)?'<p>'+h(o.scene)+'</p>':'')+intro+media+
+ (nonblank(o.scene)?'<p>'+h(o.scene)+'</p>':'')+intro+media+player+
  (!d.timedVideo&&nonblank(d.source)?'<p class="minor">'+h(d.source)+'</p>':'')+
  '<blockquote class="line"><p lang="ko"><strong>'+h(o.promptKo)+'</strong></p>'+(nonblank(o.promptZh)?'<p class="minor">'+h(o.promptZh)+'</p>':'')+'</blockquote>'+
  '<p>'+h(o.mission)+'</p>'+(steps?'<ol>'+steps+'</ol>':'')+sample+'</section>';
