@@ -6,7 +6,7 @@ const mediaUrl=v=>{
   if(typeof v!=='string'||!v.trim())return '';
   const raw=v.trim(), u=new URL(raw,location.href);
   const officialMuseum=u.origin==='https://www.museum.go.kr'&&/^\/attach\/jfile\/\d{6}\/\d{2}\/\d{8}[A-Za-z0-9]+$/.test(u.pathname)&&!u.search&&!u.hash;
-  if(u.username||u.password||(!officialMuseum&&!/\.(?:mp4|webm|ogv)$/i.test(u.pathname)))return '';
+  if(u.username||u.password||(!officialMuseum&&!/\.(?:mp4|webm|ogv|mp3|ogg|m4a|wav)$/i.test(u.pathname)))return '';
   if(/^media\/[A-Za-z0-9_./-]+$/i.test(raw)&&!raw.includes('..')&&u.origin===location.origin)return u.href;
   if(u.protocol==='https:'&&!/(^|\.)(?:youtube(?:-nocookie)?\.com|youtu\.be|googlevideo\.com)$/i.test(u.hostname))return u.href;
  }catch{}
@@ -50,19 +50,24 @@ function timedPanel(d){
  const t=d.timedVideo;
  const playable=mediaUrl(t.mediaUrl);
  if(!playable)return '<section class="panel"><p role="alert">此课原视频地址不可用。</p></section>';
- const video='<div class="video"><video id="timedNative" src="'+h(playable)+'" controls playsinline preload="metadata" aria-label="'+h(d.videoTitle)+'"></video></div>';
+ const clipStart=Number.isFinite(t.clipStart)?t.clipStart:0, clipEnd=Number.isFinite(t.clipEnd)?t.clipEnd:t.duration;
+ const media=clipStart||clipEnd<t.duration?playable.replace(/#.*/, '')+'#t='+clipStart+','+clipEnd:playable;
+ const audio=t.mediaType==='audio';
+ const tag=audio?'audio':'video';
+ const video='<div class="video"><'+tag+' id="timedNative" src="'+h(media)+'" controls'+(audio?' style="display:block;width:100%;"':' playsinline')+' preload="metadata" aria-label="'+h(d.videoTitle)+'"></'+tag+'></div>';
  const list=t.segments.map((r,i)=>'<button type="button" class="cue" aria-current="'+String(i===0)+'" data-cue="'+i+'"><time>'+stamp(r.start,true)+'</time><span'+(r.mode==='guide'?'':' lang="ko"')+'>'+h(r.ko)+'</span></button>').join('');
- return '<section class="panel timed" id="timedPanel"><span class="pill">'+('全片逐句精听 · '+stamp(t.duration))+'</span><h2>'+h(d.videoTitle)+'</h2><p>'+h(d.listening)+'</p>'+
+ return '<section class="panel timed" id="timedPanel"><span class="pill">'+((t.coverage==='excerpt'?'完整场景 · ':'全片 · ')+'逐句精听 · '+stamp(clipEnd-clipStart))+'</span><h2>'+h(d.videoTitle)+'</h2><p>'+h(d.listening)+'</p>'+
  '<div class="timed-grid"><div class="timed-player">'+video+'<div class="timed-controls"><button type="button" class="soft" id="cuePrev" disabled>上一句</button><button type="button" class="soft" id="cuePlay" disabled>播放本句</button><button type="button" class="soft" id="cueNext" disabled>下一句</button><button type="button" class="soft" id="cuePause" disabled>暂停</button></div>'+
  '<div class="timed-controls"><button type="button" class="soft" id="cueLoop" aria-pressed="false">单句循环</button><button type="button" class="soft" id="cueAll" disabled>连续播放</button><button type="button" class="soft" id="hideTranscript" aria-pressed="false">盲听：隐藏台词</button><label class="minor">速度 <select id="cueSpeed"><option value="1">1×</option><option value="0.75">0.75×</option></select></label></div><p class="minor timed-status" id="cueStatus" role="status">正在读取原视频…</p></div>'+
  '<div class="timed-listbox" id="cueListBox"><p class="minor">'+('原声句子 · '+t.segments.length+' 句')+'</p><div class="timed-list" id="cueList" aria-label="原声句子">'+list+'</div></div></div>'+
- '<article id="cueDetail" class="line timed-detail" aria-label="这一句的详解"></article><p class="minor timed-credit">'+h(d.source)+' · <a href="'+url(d.videoUrl)+'" target="_blank" rel="noopener noreferrer">原视频及出处</a> · <a href="'+url(t.licenseUrl)+'" target="_blank" rel="noopener noreferrer">'+h(t.license)+'</a></p></section>';
+ '<article id="cueDetail" class="line timed-detail" aria-label="这一句的详解"></article><p class="minor timed-credit">'+h(d.source)+' · <a href="'+url(d.videoUrl)+'" target="_blank" rel="noopener noreferrer">授权媒体出处</a>'+ (nonblank(d.originalUrl)?' · <a href="'+url(d.originalUrl)+'" target="_blank" rel="noopener noreferrer">原作者发布</a>':'') +' · <a href="'+url(t.licenseUrl)+'" target="_blank" rel="noopener noreferrer">'+h(t.license)+'</a></p></section>';
 }
 function mountTimed(t){
  const rows=t.segments;
  const vid=S('timedNative'), panel=S('timedPanel'), list=S('cueList');
  const prev=S('cuePrev'),next=S('cueNext'),play=S('cuePlay'),pause=S('cuePause'),all=S('cueAll'),loopBtn=S('cueLoop'),speed=S('cueSpeed'),detail=S('cueDetail'),status=S('cueStatus');
  let ready=false,dead=false,i=0,mode='native',loop=false,guard=0,starting=false;
+ const clipStart=Number.isFinite(t.clipStart)?t.clipStart:0, clipEnd=Number.isFinite(t.clipEnd)?t.clipEnd:t.duration;
  const setStatus=s=>{if(status.textContent!==s)status.textContent=s};
  const update=(j,scroll)=>{
   i=j;const r=rows[i],b=list.children[i];
@@ -89,7 +94,7 @@ function mountTimed(t){
   
   mode=m;starting=true;guard=performance.now()+1800;
   update(j,true);
-  const a=m==='all'?0:rows[j].start;
+  const a=m==='all'?clipStart:rows[j].start;
   setStatus(m==='all'?'正连续播放原声。':loop?'正在循环本句。':'正在播放本句原声。');
   vid.currentTime=a;applySpeed();vid.play().catch(()=>{starting=false;setStatus('未能开始播放，请再点一次，或打开原视频。')});
  };
@@ -105,6 +110,7 @@ function mountTimed(t){
    if(active&&now<r.end-.023)return;
    if(now>=r.end-.023){if(loop)start(i,'one');else halt('本句已播完。轮到你跟读。');}
   }else if(active){
+   if(t.coverage==='excerpt'&&now>=clipEnd-.03){halt('本段播放结束。');return;}
    const j=rows.findIndex(r=>now>=r.start-.06&&now<r.end);
    if(j>=0&&j!==i)update(j,true);
   }
@@ -165,10 +171,21 @@ function oralPanel(d){
  '<blockquote class="line"><p lang="ko"><strong>'+h(o.promptKo)+'</strong></p>'+(nonblank(o.promptZh)?'<p class="minor">'+h(o.promptZh)+'</p>':'')+'</blockquote>'+
  '<p>'+h(o.mission)+'</p>'+(steps?'<ol>'+steps+'</ol>':'')+sample+dialoguePanel+'</section>';
 }
+function migrationPanel(m){
+ if(!m||!nonblank(m.question)||!nonblank(m.answerKo))return '';
+ return '<section class="panel" aria-label="每日迁移练习"><h2>每日一题 · 口语或写作</h2><p>'+h(m.question)+'</p>'+
+ (nonblank(m.promptKo)?'<blockquote lang="ko">'+h(m.promptKo)+'</blockquote>':'')+
+ '<details><summary>答完再看参考答案</summary><p lang="ko">'+h(m.answerKo)+'</p>'+(nonblank(m.answerZh)?'<p class="translation">'+h(m.answerZh)+'</p>':'')+'</details></section>';
+}
 function show(d){
  
  timedDisposer?.();timedDisposer=null;
  S('day').textContent=d.date+' · '+d.kind+' · '+d.minutes+' 分钟';S('title').textContent=d.title;S('subtitle').textContent=d.korean||d.title;
+ if(d.migration&&d.timedVideo){
+  S('lesson').innerHTML=timedPanel(d)+migrationPanel(d.migration);
+  if(S('timedNative')) mountTimed(d.timedVideo);
+  return;
+ }
  const oral=oralPanel(d);
  const highlights=d.highlights?.length?'<section class="panel highlights"><h2>今天能用上的表达</h2><dl>'+d.highlights.map(r=>'<dt lang="ko">'+h(r[0])+'</dt><dd>'+h(r[1])+'</dd>').join('')+'</dl></section>':'';
  S('lesson').innerHTML=oral+(d.timedVideo?timedPanel(d):oral?'':referencePanel(d))+highlights+
