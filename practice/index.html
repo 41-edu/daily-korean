@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://player.bilibili.com; script-src 'unsafe-inline'; style-src 'unsafe-inline'"><title>Didi 001 · 韩语逐句精听</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://player.bilibili.com https://www.bilibili.com/blackboard/webplayer/mbplayer.html; script-src 'unsafe-inline'; style-src 'unsafe-inline'"><title>Didi 001 · 韩语逐句精听</title>
 <style>
 :root{color-scheme:light;--paper:#f3f3e9;--ink:#173536;--soft:#536762;--rule:#ced9ce;--green:#246449;--accent:#dcecdf;--sheet:#fffefa;--video-h:min(45dvh,390px);--lyric-h:clamp(165px,32dvh,340px);background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}
 *{box-sizing:border-box}body{margin:0}main{width:min(920px,calc(100% - 2rem));margin:.9rem auto 1.5rem}header{margin-bottom:.7rem;text-align:center}header p{margin:.28rem 0}.eyebrow,.sectionNo{letter-spacing:.1em;font-weight:700;color:var(--green);font-size:.78rem}h1{font-size:clamp(1.3rem,3.5vw,2.42rem);line-height:1.23;margin:.15rem 0;overflow-wrap:anywhere}h2{font-size:1rem;margin:0}.player,.lyrics{background:var(--sheet);border:1px solid var(--rule);border-radius:1rem}.player{padding:.55rem .75rem;margin-bottom:.7rem}.frame{display:block;width:100%;max-width:calc(var(--video-h) * 16 / 9);aspect-ratio:16 / 9;max-height:var(--video-h);border:0;border-radius:.55rem;background:#173536;margin:0 auto}
@@ -44,6 +44,10 @@ const payload={"progress":"第 1 批 · 开场 3 句（约 00:00–00:10）","se
 const g=id=>document.getElementById(id),f=g("biliFrame"),view=g("lyricView"),host=g("sentences");
 const create=(t,s,cl)=>{const e=document.createElement(t);if(s)e.textContent=s;if(cl)e.className=cl;return e;};
 const provider=new URL(f.dataset.playerSrc);
+if(new URLSearchParams(location.search).get("player")==="mobile"){
+  provider.hostname="www.bilibili.com";
+  provider.pathname="/blackboard/webplayer/mbplayer.html";
+}
 const format=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+String(Math.floor(t%60)).padStart(2,"0")+(t%1?"."+String(Math.floor((t%1)*10+.001)):"");
 const hint=x=>{g("loopHint").hidden=!x;g("loopHint").textContent=x||"";};
 const op=(name,data={})=>window.postMessage({source:"daily-korean-bili-request",op:name,...data},location.origin);
