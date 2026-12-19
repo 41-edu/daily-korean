@@ -31,10 +31,10 @@ header,.player,.lyrics{margin:0}
  .frame{border-radius:.38rem}.lyrics{padding:.28rem .45rem}.player{padding:.28rem}.toolbar{margin-top:.22rem}
 }
 @media(max-height:325px){main{block-size:auto;min-block-size:100dvh;grid-template-rows:auto auto minmax(105px,1fr)}.lyricView{min-height:105px}}
-</style></head><body><main><header><p class="eyebrow">DIDI 的播客 · 第 001 期 · 25:42</p><h1 lang="ko">한국어 초급자인데 이 팟캐스트 봐도 될까요?</h1><p>如果是韩语初学者，也能用这个播客吗？</p></header>
+.toolbar #notesOnly{font-size:.8rem;padding:.25rem .5rem;background:#e3eee6;color:#18563e}.toolbar #notesOnly[aria-pressed=true]{background:#d4e9d9}</style></head><body><main><header><p class="eyebrow">DIDI 的播客 · 第 001 期 · 25:42</p><h1 lang="ko">한국어 초급자인데 이 팟캐스트 봐도 될까요?</h1><p>如果是韩语初学者，也能用这个播客吗？</p></header>
 <section class="player" aria-label="B 站原片">
-<iframe class="frame" id="biliFrame" src="https://player.bilibili.com/player.html?bvid=BV1AnLq6EETe&amp;cid=41886027021&amp;p=1&amp;autoplay=0&amp;danmaku=0" title="DIDI 001 B 站原片" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
-<div class="toolbar"><div class="modes" role="group" aria-label="播放模式"><button type="button" id="sequence" aria-pressed="true">顺序播放</button><button type="button" id="loop" aria-pressed="false">单句播放</button></div><a href="https://www.bilibili.com/video/BV1AnLq6EETe/?p=1" target="_blank" rel="noopener noreferrer">B 站原页</a></div>
+<iframe class="frame" id="biliFrame" data-player-src="https://player.bilibili.com/player.html?bvid=BV1AnLq6EETe&amp;cid=41886027021&amp;p=1&amp;autoplay=0&amp;danmaku=0" title="DIDI 001 B 站原片" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+<div class="toolbar"><div class="modes" id="playModes" role="group" aria-label="播放模式"><button type="button" id="sequence" aria-pressed="true">顺序播放</button><button type="button" id="loop" aria-pressed="false">单句播放</button></div><a href="https://www.bilibili.com/video/BV1AnLq6EETe/?p=1" target="_blank" rel="noopener noreferrer">在 B 站打开原片</a><button type="button" id="notesOnly" class="back" aria-pressed="false">只看字幕</button></div><p id="notesHint" class="hint" hidden>原片在 B 站播放。这里可以继续看解析；点时间戳会打开原页，手机端若没有自动定位，可按显示的时间拖进度条。</p>
 <p id="loopHint" class="hint" aria-live="polite" hidden></p></section>
 <section class="lyrics" aria-labelledby="titleLyrics"><div class="lyricHead"><h2 id="titleLyrics">逐句字幕</h2><span class="batch" id="progress"></span><button type="button" id="back" class="back" hidden>回到当前句</button></div>
 <div class="lyricView" id="lyricView" tabindex="0" aria-label="可滚动的逐句字幕"><div class="spacer" aria-hidden="true"></div><div id="sentences"></div><div class="spacer" aria-hidden="true"></div></div></section>
@@ -43,12 +43,29 @@ const payload={"progress":"第 1 批 · 开场 3 句（约 00:00–00:10）","se
 
 const g=id=>document.getElementById(id),f=g("biliFrame"),view=g("lyricView"),host=g("sentences");
 const create=(t,s,cl)=>{const e=document.createElement(t);if(s)e.textContent=s;if(cl)e.className=cl;return e;};
-const provider=new URL(f.src);
+const provider=new URL(f.dataset.playerSrc);
 const format=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+String(Math.floor(t%60)).padStart(2,"0")+(t%1?"."+String(Math.floor((t%1)*10+.001)):"");
 const hint=x=>{g("loopHint").hidden=!x;g("loopHint").textContent=x||"";};
 const op=(name,data={})=>window.postMessage({source:"daily-korean-bili-request",op:name,...data},location.origin);
 const cues=[], words=payload.sentences;
-let chosen=-1, open=-1, active=-1, mode="sequence", connected=false, following=true, heart=0, addonVersion=0;
+let chosen=-1, open=-1, active=-1, mode="sequence", connected=false, following=true, heart=0, addonVersion=0, notes=false;
+function applyNotes(next){
+  if(notes&&!next){next=false;}
+  notes=next;g("notesOnly").setAttribute("aria-pressed",String(notes));g("notesOnly").textContent=notes?"显示嵌入播放器":"只看字幕";
+  g("notesHint").hidden=!notes;g("playModes").hidden=notes;f.hidden=notes;
+  if(notes){
+    if(connected)op("clear");
+    f.removeAttribute("src");connected=false;heart=0;active=-1;hint("");
+  }else f.src=provider.href;
+  setMode("sequence");update();
+}
+g("notesOnly").addEventListener("click",()=>applyNotes(!notes));
+function watchOnBili(t){
+  const u=new URL("https://www.bilibili.com/video/BV1AnLq6EETe/");
+  u.searchParams.set("p","1");
+  if(t>0)u.searchParams.set("t",String(Math.floor(t)));
+  window.open(u.href,"_blank","noopener,noreferrer");
+}
 const control=()=>connected||heart>Date.now();
 const playingIndex=t=>{
   let lo=0,hi=words.length;
@@ -84,6 +101,7 @@ function startEmbed(t){const u=new URL(provider);u.searchParams.set("t",String(M
 function playCue(i){
   const s=words[i], next=words[i+1];if(!s)return;
   chosen=i;following=true;
+  if(notes){update();center(i);watchOnBili(s.start);return;}
   if(mode==="loop"&&connected){const end=next?.start??s.end;if(Number.isFinite(end)&&end>s.start)op("loop",{start:s.start,end});}
   else if(connected)op("seek",{start:s.start});else startEmbed(s.start);
   if(!connected)active=-1;
@@ -102,7 +120,7 @@ function disclosure(i){
   if(following&&active>=0)center(active,true);
 }
 window.addEventListener("message",e=>{
-  if(e.source!==window||e.origin!==location.origin||e.data?.source!=="daily-korean-bili-extension")return;
+  if(notes||e.source!==window||e.origin!==location.origin||e.data?.source!=="daily-korean-bili-extension")return;
   if(e.data.op==="ready"){connected=true;addonVersion=e.data.version||1;hint(addonVersion<2?"升级桌面播放助手后可自动跟随当前字幕。":"");update();}
   if(e.data.op==="time"&&connected){heart=Date.now()+3000;renderTime(e.data.time);}
   if(e.data.op==="error"){connected=false;active=-1;setMode("sequence");update();hint("播放助手尚未连接；可继续用时间戳顺序播放。");}
@@ -128,5 +146,5 @@ function fitLyrics(){
 }
 if(window.ResizeObserver)new ResizeObserver(fitLyrics).observe(view);
 else window.addEventListener("resize",fitLyrics);
-fitLyrics();op("probe");
+applyNotes(new URLSearchParams(location.search).get("view")==="notes");fitLyrics();if(!notes)op("probe");
 </script></body></html>
