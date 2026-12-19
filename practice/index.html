@@ -13,7 +13,7 @@
 <div class="grid"><section class="card station"><h2>1 · 原声播放器</h2>
 <div class="inputs"><label>打开原声文件 <input id="media" type="file" accept="video/*,audio/*,.m4a,.mp4,.webm,.mp3,.ogg,.wav"></label><label>打开课程 / 字幕 <input id="lesson" type="file" accept=".json,.srt,.vtt"></label></div>
 <video id="player" controls playsinline preload="metadata" hidden></video>
-<div class="actions"><button type="button" id="once" disabled>播当前句</button><button type="button" id="loop" aria-pressed="false" disabled>单句循环</button><button type="button" id="free" disabled>整段播放</button><label>语速 <select id="speed"><option>0.75</option><option>0.9</option><option selected>1</option><option>1.15</option></select></label></div>
+<div class="actions"><button type="button" id="once" disabled>播当前句</button><button type="button" id="loop" aria-pressed="false" disabled>单句循环</button><button type="button" id="free" disabled>整段播放</button><button type="button" id="follow" aria-pressed="false" disabled>自动跟句</button><label>语速 <select id="speed"><option>0.75</option><option>0.9</option><option selected>1</option><option>1.15</option></select></label></div>
 <p id="status" class="notice" aria-live="polite"></p><p class="muted">点原句播放，到句末自动停。开启循环后回到句首反复听，可以跟着原声读。</p></section>
 <div><section class="card"><h2>2 · 逐句详解</h2><label>搜原句或中文<input id="search" type="search" placeholder="导入后可搜" disabled></label><p id="count" class="muted"></p><div id="rows" class="rows"><p>导入带起止时间的课程 JSON、SRT 或 VTT。逐词、语法及中文译文由课程 JSON 提供。</p></div></section>
 <section class="card" id="practice" hidden><h2>3 · 迁移练习</h2><p id="prompt"></p><p id="promptKo" lang="ko"></p><details id="sample"><summary>展开参考答案</summary><p id="answer" lang="ko"></p><p id="answerZh"></p></details></section></div></div>
@@ -62,7 +62,7 @@ function decision(mode, segment, current, seeking, paused) {
 "use strict";
 const g=id=>document.getElementById(id), el=(tag,text,cl)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cl)e.className=cl;return e;};
 const v=g("player"), rows=g("rows");
-let lesson=null, selected=-1, mode=null, objectURL=null, raf=0, revision=0, mediaOkay=false;
+let lesson=null, selected=-1, mode=null, objectURL=null, raf=0, revision=0, mediaOkay=false, follow=false, lastFollow=-2;
 const segment=()=>lesson?.segments[selected];
 const str=x=>typeof x==="string"?x:"";
 const stamp=t=>[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t)%60].map(x=>String(x).padStart(2,"0")).join(":").replace(/^00:/,"");
@@ -70,19 +70,43 @@ const note=x=>g("status").textContent=x;
 function buttons() {
   g("once").disabled=g("loop").disabled=!segment()||!mediaOkay;
   g("free").disabled=!mediaOkay;
+  g("follow").disabled=!mediaOkay||!lesson;
+  g("follow").setAttribute("aria-pressed",String(follow));
   g("loop").setAttribute("aria-pressed",String(mode==="loop"));
 }
 function stopMode(){mode=null;buttons();}
 function wake(){if(!raf&&!v.paused&&!document.hidden)raf=requestAnimationFrame(()=>{raf=0;check();wake();});}
+function sentenceAt(segments,t){
+  let low=0,high=segments.length;
+  while(low<high){const i=(low+high)>>1;if(segments[i].start<=t)low=i+1;else high=i;}
+  for(let i=low-1;i>=0;i--)if(segments[i].end>t)return i;
+  return -1;
+}
+function moveHighlight(i, reveal){
+  selected=i;
+  for(const a of rows.querySelectorAll(".cue.active"))a.classList.remove("active");
+  const row=rows.querySelector('[data-i="'+i+'"]');row?.classList.add("active");
+  if(reveal&&row){
+    const explanation=row.querySelector("details");if(explanation)explanation.open=true;
+    const frame=rows.getBoundingClientRect(), cue=row.getBoundingClientRect();
+    const target=rows.scrollTop+cue.top-frame.top-12;
+    if(cue.top<frame.top||cue.top>frame.bottom-80)rows.scrollTop=target;
+  }
+}
+function syncSentence(){
+  if(!follow||!lesson||!mediaOkay||mode||v.seeking)return;
+  const i=sentenceAt(lesson.segments,v.currentTime);
+  if(i>=0&&i!==lastFollow){lastFollow=i;moveHighlight(i,true);buttons();}
+  if(i<0)lastFollow=-2;
+}
 function check(){
+  syncSentence();
   const s=segment(), action=decision(mode,s,v.currentTime,v.seeking,v.paused);
   if(action==="restart")v.currentTime=s.start;
   if(action==="stop"){v.pause();v.currentTime=s.end;stopMode();}
 }
 function clip(i,next){
-  selected=i; const s=segment();
-  for(const a of rows.querySelectorAll(".cue.active"))a.classList.remove("active");
-  rows.querySelector('[data-i="'+i+'"]')?.classList.add("active");
+  moveHighlight(i,false);const s=segment();
   if(!s||!mediaOkay){buttons();if(s&&!embedSection.hidden&&jumpBili(s.start)){note("已将 B 站原片跳到该句起点；自动停和循环需本地原声。");return;}note("再导入对应版本的原声文件，即可播放该句。");return;}
   if(s.end>v.duration+.001){stopMode();note("这句时间超出原声长度，请检查是否为同一版本。");return;}
   mode=next;buttons();note("当前句 "+(i+1)+" · "+stamp(s.start)+" → "+stamp(s.end));
@@ -153,7 +177,7 @@ g("lesson").addEventListener("change",async e=>{
     if(f.size>15*1024*1024)throw Error("字幕或课程文件需小于 15 MB。");
     const l=parseLesson(await f.text(),f.name);
     if(revision!==ticket)return;
-    v.pause();stopMode();lesson=l;selected=0;g("title").textContent=l.title;g("title").lang=/[가-힣]/.test(l.title)?"ko":"zh-CN";
+    v.pause();stopMode();lesson=l;selected=0;lastFollow=-2;g("title").textContent=l.title;g("title").lang=/[가-힣]/.test(l.title)?"ko":"zh-CN";
     const p=l.migration;g("practice").hidden=!str(p?.question);
     g("prompt").textContent=str(p?.question);g("promptKo").textContent=str(p?.promptKo);g("answer").textContent=str(p?.answerKo);g("answerZh").textContent=str(p?.answerZh);g("sample").open=false;
     g("search").disabled=false;g("search").value="";render();buttons();mediaStatus();
@@ -162,7 +186,8 @@ g("lesson").addEventListener("change",async e=>{
 g("search").addEventListener("input",render);
 g("once").addEventListener("click",()=>clip(selected,"once"));
 g("loop").addEventListener("click",()=>mode==="loop"?(v.pause(),stopMode()):clip(selected,"loop"));
-g("free").addEventListener("click",()=>{stopMode();v.play().catch(()=>note("原声未能播放。"));});
+g("free").addEventListener("click",()=>{stopMode();lastFollow=-2;syncSentence();v.play().catch(()=>note("原声未能播放。"));});
+g("follow").addEventListener("click",()=>{follow=!follow;lastFollow=-2;buttons();syncSentence();note(follow?"已开启自动跟句；播放本地原声时会高亮当前句并展开解析。":"自动跟句已关闭。");});
 g("speed").addEventListener("change",e=>{v.playbackRate=+e.target.value;});
 v.addEventListener("loadedmetadata",()=>{mediaOkay=Number.isFinite(v.duration)&&v.duration>0;v.playbackRate=+g("speed").value;buttons();mediaStatus();});
 v.addEventListener("error",()=>{mediaOkay=false;stopMode();note("无法读取原声。建议使用浏览器支持的 MP4 或 MP3。");});
