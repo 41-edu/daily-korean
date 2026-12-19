@@ -146,18 +146,24 @@ function oralPanel(d){
  let player='';
  try{
   const a=new URL(o.audioUrl);
+  const sbsAudio=a.origin==='https://podcastdown.sbs.co.kr'&&/^\/powerfm\/\d{4}\/\d{2}\/[A-Z0-9()-]+\.MP3$/i.test(a.pathname)&&[...a.searchParams.keys()].every(k=>k==='vod_id'||k==='podcast_id')&&(!a.hash||/^#t=\d+,\d+$/.test(a.hash));
+  if(sbsAudio&&!a.username&&!a.password){
+   player='<audio controls preload="none" style="display:block;width:100%;max-width:36rem" src="'+h(a.href)+'" aria-label="电台原声"></audio>';
+  }
   if(a.origin==='https://sphinx.acast.com'&&!a.username&&!a.password&&!a.search&&!a.hash&&/^\/p\/open\/s\/[a-f0-9]{24}\/e\/[a-f0-9]{24}\/media\.mp3$/.test(a.pathname)){
    player='<audio controls preload="none" style="display:block;width:100%;max-width:36rem" src="'+h(a.href)+'" aria-label="播客原声"></audio>';
   }
  }catch{}
  const intro=!d.timedVideo&&nonblank(d.listening)?'<p>'+h(d.listening)+'</p>':'';
  const steps=(Array.isArray(o.steps)?o.steps:[]).filter(nonblank).map(x=>'<li>'+h(x)+'</li>').join('');
+ const dialogue=(Array.isArray(o.dialogue)?o.dialogue:[]).flatMap(line=>line&&nonblank(line.ko)?['<article class="line"><h3><span class="minor">'+h(line.speaker)+'</span> <span lang="ko">'+h(line.ko)+'</span></h3><p class="translation">'+h(line.zh)+'</p>'+annotatedSentence(line.analysis)+'</article>']:[]).join('');
+ const dialoguePanel=dialogue?'<details><summary>原创对话 · 逐句打开中文与语法</summary>'+dialogue+'</details>':'';
  const sample=nonblank(o.exampleKo)?'<details><summary>说完再看参考说法</summary><p lang="ko">'+h(o.exampleKo)+'</p>'+(nonblank(o.exampleZh)?'<p class="minor">'+h(o.exampleZh)+'</p>':'')+'</details>':'';
  return '<section class="panel" aria-label="今天开口练"><span class="pill">'+(o.practiceOnly?'原创对话练习 · 无原声素材':'口语实战')+'</span><h2>今天开口练</h2>'+
  (nonblank(o.scene)?'<p>'+h(o.scene)+'</p>':'')+intro+media+player+
  (!d.timedVideo&&nonblank(d.source)?'<p class="minor">'+h(d.source)+'</p>':'')+
  '<blockquote class="line"><p lang="ko"><strong>'+h(o.promptKo)+'</strong></p>'+(nonblank(o.promptZh)?'<p class="minor">'+h(o.promptZh)+'</p>':'')+'</blockquote>'+
- '<p>'+h(o.mission)+'</p>'+(steps?'<ol>'+steps+'</ol>':'')+sample+'</section>';
+ '<p>'+h(o.mission)+'</p>'+(steps?'<ol>'+steps+'</ol>':'')+sample+dialoguePanel+'</section>';
 }
 function show(d){
  
