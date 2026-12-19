@@ -140,18 +140,33 @@ function mountTimed(t){
  timedDisposer=()=>{dead=true;clearInterval(interval);clearTimeout(timeout);vid.pause()};
 }
 function referencePanel(d){return '<section class="panel"><span class="pill">原课参考 · 非完整视频课</span><h2>'+h(d.videoTitle)+'</h2><p>'+h(d.listening)+'</p><p class="minor">'+h(d.source)+'</p><p><a href="'+url(d.videoUrl)+'" target="_blank" rel="noopener noreferrer">查看原片出处</a></p></section>';}
+function oralPanel(d){
+ const o=d.oralPractice;if(!o||!nonblank(o.promptKo)||!nonblank(o.mission))return '';
+ const media=!d.timedVideo&&url(d.videoUrl)!=='#'?'<p><a href="'+url(d.videoUrl)+'" target="_blank" rel="noopener noreferrer">听官方原声</a>'+ (nonblank(o.mediaLabel)?' · '+h(o.mediaLabel):'')+'</p>':'';
+ const intro=!d.timedVideo&&nonblank(d.listening)?'<p>'+h(d.listening)+'</p>':'';
+ const steps=(Array.isArray(o.steps)?o.steps:[]).filter(nonblank).map(x=>'<li>'+h(x)+'</li>').join('');
+ const sample=nonblank(o.exampleKo)?'<details><summary>说完再看参考说法</summary><p lang="ko">'+h(o.exampleKo)+'</p>'+(nonblank(o.exampleZh)?'<p class="minor">'+h(o.exampleZh)+'</p>':'')+'</details>':'';
+ return '<section class="panel" aria-label="今天开口练"><span class="pill">'+(o.practiceOnly?'原创对话练习 · 无原声素材':'口语实战')+'</span><h2>今天开口练</h2>'+
+ (nonblank(o.scene)?'<p>'+h(o.scene)+'</p>':'')+intro+media+
+ (!d.timedVideo&&nonblank(d.source)?'<p class="minor">'+h(d.source)+'</p>':'')+
+ '<blockquote class="line"><p lang="ko"><strong>'+h(o.promptKo)+'</strong></p>'+(nonblank(o.promptZh)?'<p class="minor">'+h(o.promptZh)+'</p>':'')+'</blockquote>'+
+ '<p>'+h(o.mission)+'</p>'+(steps?'<ol>'+steps+'</ol>':'')+sample+'</section>';
+}
 function show(d){
  
  timedDisposer?.();timedDisposer=null;
  S('day').textContent=d.date+' · '+d.kind+' · '+d.minutes+' 分钟';S('title').textContent=d.title;S('subtitle').textContent=d.korean||d.title;
- const highlights=d.highlights?.length?'<section class="panel highlights"><h2>这支片值得记的表达</h2><dl>'+d.highlights.map(r=>'<dt lang="ko">'+h(r[0])+'</dt><dd>'+h(r[1])+'</dd>').join('')+'</dl></section>':'';
- S('lesson').innerHTML=(d.timedVideo?timedPanel(d):referencePanel(d))+highlights+
- '<section class="panel"><h2>开口练习</h2><p>'+h(d.speaking)+'</p></section>'+
- '<section class="panel"><h2>今日写作</h2><p>'+h(d.writing)+'</p><label class="minor" for="draft">我的韩语草稿</label><textarea id="draft" lang="ko" placeholder="在这里写韩语…"></textarea><div class="buttons"><button class="soft" id="copy" type="button">复制作业</button><span class="minor" id="saveState" role="status">仅保存于本浏览器，可复制到聊天里批改。</span></div></section>'+
+ const oral=oralPanel(d);
+ const highlights=d.highlights?.length?'<section class="panel highlights"><h2>今天能用上的表达</h2><dl>'+d.highlights.map(r=>'<dt lang="ko">'+h(r[0])+'</dt><dd>'+h(r[1])+'</dd>').join('')+'</dl></section>':'';
+ S('lesson').innerHTML=oral+(d.timedVideo?timedPanel(d):oral?'':referencePanel(d))+highlights+
+ (!oral&&nonblank(d.speaking)?'<section class="panel"><h2>开口练习</h2><p>'+h(d.speaking)+'</p></section>':'')+
+ (nonblank(d.writing)?'<section class="panel"><h2>今日写作</h2><p>'+h(d.writing)+'</p><label class="minor" for="draft">我的韩语草稿</label><textarea id="draft" lang="ko" placeholder="在这里写韩语…"></textarea><div class="buttons"><button class="soft" id="copy" type="button">复制作业</button><span class="minor" id="saveState" role="status">仅保存于本浏览器，可复制到聊天里批改。</span></div></section>':'')+
  (d.answers?'<section class="panel"><details><summary>客观题参考答案</summary><p>'+h(d.answers)+'</p></details></section>':'');
+ if(S('draft')){
  S('draft').value=get('draft/'+d.id,'');
  S('draft').oninput=e=>{S('saveState').textContent=save('draft/'+d.id,e.target.value)?'已保存于本浏览器。':'无法保存，请先复制。'};
  S('copy').onclick=async()=>{const v=S('draft').value;if(!v.trim()){S('saveState').textContent='先写点什么再复制。';return}try{await navigator.clipboard.writeText('这是「'+d.title+'」的韩语作业，请逐句批改并保留原意：'+String.fromCharCode(10)+v);S('saveState').textContent='已复制。贴到聊天里即可批改。'}catch{S('draft').select();S('saveState').textContent='已选中文字，请手动复制。'}};
+ }
  if(d.timedVideo&&S('timedNative')) mountTimed(d.timedVideo);
 }
 function openLesson(id,update=true){
