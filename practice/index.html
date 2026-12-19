@@ -1,0 +1,169 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; connect-src 'none'; object-src 'none'; form-action 'none'; media-src blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>韩语随身精听 · 逐句播放器</title><style>
+:root{font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;color:#17302e;background:#edf4ef;--muted:#4a615b;--line:#c4d5ca;--ink:#17302e;--accent:#205946}*{box-sizing:border-box}body{margin:0}main{width:min(1050px,calc(100% - 2rem));margin:2rem auto 4rem}header{border-bottom:1px solid var(--line);margin-bottom:1.2rem}h1,h2,h3,p{margin:.35rem 0 .8rem}h1{font-size:clamp(1.65rem,5vw,2.9rem);line-height:1.3;overflow-wrap:anywhere}h2{font-size:1.2rem}h3{font-size:1rem}.eyebrow{font-weight:700;color:var(--accent);letter-spacing:.08em}.muted,small{color:var(--muted)}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start}.card{padding:1rem;background:#fff;border:1px solid var(--line);border-radius:1rem;margin-bottom:1rem}.station{position:sticky;top:.5rem}.inputs{display:grid;gap:.7rem}label{display:block;font-weight:650}input{font:inherit;width:100%}input[type=file]{font-size:.88rem}video{display:block;width:100%;max-height:45vh;background:#17302e;border-radius:.5rem;margin:.8rem 0}video.audio{height:54px}video[hidden],section[hidden]{display:none}.actions{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}button,select{font:inherit;color:inherit;border:1px solid #92ae9f;border-radius:.55rem;padding:.35rem .55rem;background:#eef5f0}button:not(:disabled),summary,select{cursor:pointer}button[aria-pressed=true],.active{border-color:#194d3c;background:#deeee3}button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #24684c;outline-offset:2px}:disabled{opacity:.5}.rows{max-height:74vh;overflow:auto;overscroll-behavior:contain}.cue{border:1px solid var(--line);border-radius:.6rem;padding:.6rem;margin:.4rem 0}.cue.active{border-color:#397552}.cue button{display:block;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;background:transparent}.time{display:block;font-size:.8rem;color:var(--muted)}.translation{margin:.3rem 0}.group{display:inline-block;margin:.2rem .35rem .2rem 0;padding:0 .25rem .1rem;border-bottom:2px solid currentColor}.group small{display:block;font-size:.75rem}.word,.line{overflow-wrap:anywhere}.grammar{padding-left:1.2rem}.notice{min-height:1.6rem;font-size:.9rem}.fallback{color:var(--muted)}@media(max-width:720px){main{margin-top:.8rem}.grid{display:block}.station{position:static}.rows{max-height:63vh}}
+</style><main><header><p class="eyebrow">오늘의 한국어 · 精听工作台</p><h1 id="title">把一整期，听成一句一句</h1><p class="muted">文件只在你的浏览器中打开，不会上传。本页不存放任何课程、字幕、音视频或密码。</p></header>
+<div class="grid"><section class="card station"><h2>1 · 原声播放器</h2>
+<div class="inputs"><label>打开原声文件 <input id="media" type="file" accept="video/*,audio/*,.m4a,.mp4,.webm,.mp3,.ogg,.wav"></label><label>打开课程 / 字幕 <input id="lesson" type="file" accept=".json,.srt,.vtt"></label></div>
+<video id="player" controls playsinline preload="metadata" hidden></video>
+<div class="actions"><button type="button" id="once" disabled>播当前句</button><button type="button" id="loop" aria-pressed="false" disabled>单句循环</button><button type="button" id="free" disabled>整段播放</button><label>语速 <select id="speed"><option>0.75</option><option>0.9</option><option selected>1</option><option>1.15</option></select></label></div>
+<p id="status" class="notice" aria-live="polite"></p><p class="muted">点原句播放，到句末自动停。开启循环后回到句首反复听，可以跟着原声读。</p></section>
+<div><section class="card"><h2>2 · 逐句详解</h2><label>搜原句或中文<input id="search" type="search" placeholder="导入后可搜" disabled></label><p id="count" class="muted"></p><div id="rows" class="rows"><p>导入带起止时间的课程 JSON、SRT 或 VTT。逐词、语法及中文译文由课程 JSON 提供。</p></div></section>
+<section class="card" id="practice" hidden><h2>3 · 迁移练习</h2><p id="prompt"></p><p id="promptKo" lang="ko"></p><details id="sample"><summary>展开参考答案</summary><p id="answer" lang="ko"></p><p id="answerZh"></p></details></section></div></div>
+<noscript>要播放本地文件，请启用浏览器的 JavaScript。</noscript></main><script>
+
+function parseClock(s) {
+  const m = /^(?:(\d{1,3}):)?([0-5]?\d):([0-5]\d)(?:[.,](\d{1,3}))?$/.exec(s);
+  return m ? (+m[1] || 0) * 3600 + +m[2] * 60 + +m[3] + Number("0."+(m[4]||"0")) : NaN;
+}
+function parseLesson(raw, name) {
+  const src = raw.replace(/^\uFEFF/,"").trim();
+  let lesson;
+  if (/^[{\[]/.test(src)) {
+    const parsed = JSON.parse(src);
+    if (parsed === null || typeof parsed !== "object") throw Error("不是有效的课程 JSON。");
+    if (Array.isArray(parsed)) lesson = {segments:parsed};
+    else lesson = {...parsed,segments:parsed.timedVideo?.segments ?? parsed.segments};
+  } else {
+    const items = [];
+    for (const block of src.split(/\r?\n(?:[ \t]*\r?\n)+/)) {
+      const lines = block.split(/\r?\n/);
+      const at = lines.findIndex(l=>l.includes("-->"));
+      if (at < 0) continue;
+      const [a,b] = lines[at].split("-->").map(x=>x.trim().split(/\s+/)[0]);
+      if (lines.slice(at+1).join("").trim()) items.push({start:parseClock(a),end:parseClock(b),ko:lines.slice(at+1).join(" ")});
+    }
+    lesson={segments:items};
+  }
+  if (!Array.isArray(lesson.segments)||!lesson.segments.length) throw Error("没有找到带起止时间的句子。");
+  if (lesson.segments.length>10000) throw Error("文件内的句子过多，请按期拆分。");
+  const segments=lesson.segments.map((s,i)=>{
+    if (!s || typeof s.start!=="number" || typeof s.end!=="number" ||
+        !Number.isFinite(s.start) || !Number.isFinite(s.end) || s.start<0 || s.end<=s.start ||
+        typeof s.ko!=="string" || !s.ko.trim()) throw Error("第 "+(i+1)+" 条原句或时间轴无效。");
+    return s;
+  });
+  if (segments.some((s,i)=>i && s.start<segments[i-1].start)) throw Error("句子未按时间顺序排列。");
+  return {title:lesson.subtitleKo||lesson.titleKo||lesson.subtitle||lesson.title||name,segments,duration:lesson.timedVideo?.duration??lesson.duration,migration:lesson.migration};
+}
+function decision(mode, segment, current, seeking, paused) {
+  if (!mode || !segment || seeking || paused || current<segment.end) return null;
+  return mode==="loop" ? "restart" : "stop";
+}
+
+(() => {
+"use strict";
+const g=id=>document.getElementById(id), el=(tag,text,cl)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cl)e.className=cl;return e;};
+const v=g("player"), rows=g("rows");
+let lesson=null, selected=-1, mode=null, objectURL=null, raf=0, revision=0, mediaOkay=false;
+const segment=()=>lesson?.segments[selected];
+const str=x=>typeof x==="string"?x:"";
+const stamp=t=>[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t)%60].map(x=>String(x).padStart(2,"0")).join(":").replace(/^00:/,"");
+const note=x=>g("status").textContent=x;
+function buttons() {
+  g("once").disabled=g("loop").disabled=!segment()||!mediaOkay;
+  g("free").disabled=!mediaOkay;
+  g("loop").setAttribute("aria-pressed",String(mode==="loop"));
+}
+function stopMode(){mode=null;buttons();}
+function wake(){if(!raf&&!v.paused&&!document.hidden)raf=requestAnimationFrame(()=>{raf=0;check();wake();});}
+function check(){
+  const s=segment(), action=decision(mode,s,v.currentTime,v.seeking,v.paused);
+  if(action==="restart")v.currentTime=s.start;
+  if(action==="stop"){v.pause();v.currentTime=s.end;stopMode();}
+}
+function clip(i,next){
+  selected=i; const s=segment();
+  for(const a of rows.querySelectorAll(".cue.active"))a.classList.remove("active");
+  rows.querySelector('[data-i="'+i+'"]')?.classList.add("active");
+  if(!s||!mediaOkay){buttons();note("再导入对应版本的原声文件，即可播放该句。");return;}
+  if(s.end>v.duration+.001){stopMode();note("这句时间超出原声长度，请检查是否为同一版本。");return;}
+  mode=next;buttons();note("当前句 "+(i+1)+" · "+stamp(s.start)+" → "+stamp(s.end));
+  v.currentTime=s.start;v.play().then(wake).catch(()=>{stopMode();note("浏览器未能播放，请检查音视频格式后重试。");});
+}
+const colors=["#205946","#855224","#50467c","#255d7b","#8c3a46","#4b611f"];
+function details(s){
+  const a=s.analysis;if(!a||typeof a!=="object")return null;
+  const container=el("details"), summary=el("summary","展开行内词义和语法");container.append(summary);
+  if(Array.isArray(a.groups)){
+    const line=el("p",undefined,"line");
+    for(const [i,group] of a.groups.entries()){
+      if(!group||!Array.isArray(group.words))continue;
+      const piece=el("span",undefined,"group");piece.style.color=colors[i%colors.length];
+      piece.append(el("small",str(group.role)));
+      for(const w of group.words){
+        if(!w||!str(w.form))continue;
+        const word=el("span",undefined,"word"), ko=el("span",w.form);ko.lang="ko";word.append(ko);
+        const added=[str(w.meaning),str(w.lemma)&&w.lemma!==w.form?"原形 "+w.lemma:""].filter(Boolean);
+        word.append(added.length?"（"+added.join("；")+"）":" ");
+        piece.append(word);
+      }
+      line.append(piece);
+    }
+    container.append(line);
+  }
+  if(Array.isArray(a.grammar)){
+    const list=el("ul",undefined,"grammar");
+    for(const item of a.grammar)if(item&&str(item.explanation))list.append(el("li",[str(item.form),item.explanation].filter(Boolean).join("：")));
+    if(list.childElementCount)container.append(list);
+  }
+  if(str(a.omission))container.append(el("p","省略："+a.omission));
+  return container;
+}
+function render(){
+  const query=g("search").value.trim().toLowerCase(), list=document.createDocumentFragment();let hits=0;
+  if(!lesson)return;
+  lesson.segments.forEach((s,i)=>{
+    if(query&&!(s.ko+" "+str(s.zh)).toLowerCase().includes(query))return;
+    hits++;
+    const row=el("article",undefined,"cue"+(selected===i?" active":""));row.dataset.i=i;
+    const button=el("button");button.type="button";const ko=el("span",s.ko);ko.lang="ko";button.append(el("span",(i+1)+" · "+stamp(s.start),"time"),ko);
+    button.addEventListener("click",()=>clip(i,mode==="loop"?"loop":"once"));row.append(button);
+    if(str(s.zh))row.append(el("p",s.zh,"translation"));
+    const analysis=details(s);if(analysis)row.append(analysis);
+    list.append(row);
+  });
+  if(!hits)list.append(el("p","没有找到符合条件的句子。"));
+  rows.replaceChildren(list);g("count").textContent=(query?hits+" 条符合 · ":"")+"全期 "+lesson.segments.length+" 条";
+}
+function mediaStatus(){
+  const d=lesson?.duration;
+  if(mediaOkay&&typeof d==="number"&&Math.abs(d-v.duration)>2)note("原声与课程标注时长不一致，请核对是否为同一版本。");
+  else if(mediaOkay&&lesson)note("已打开原声和逐句资料；点一句开始。");
+  else if(mediaOkay)note("原声已打开，请导入对应的逐句资料。");
+  else if(lesson)note("逐句资料已打开，请导入对应的原声。");
+}
+g("media").addEventListener("change",e=>{
+  const f=e.currentTarget.files[0];if(!f)return;
+  stopMode();v.pause();mediaOkay=false;buttons();
+  if(objectURL)URL.revokeObjectURL(objectURL);
+  objectURL=URL.createObjectURL(f);v.src=objectURL;v.hidden=false;
+  v.classList.toggle("audio",f.type.startsWith("audio/")||/\.(m4a|mp3|wav|ogg|opus|aac)$/i.test(f.name));v.load();
+});
+g("lesson").addEventListener("change",async e=>{
+  const f=e.currentTarget.files[0], ticket=++revision;if(!f)return;
+  try {
+    if(f.size>15*1024*1024)throw Error("字幕或课程文件需小于 15 MB。");
+    const l=parseLesson(await f.text(),f.name);
+    if(revision!==ticket)return;
+    v.pause();stopMode();lesson=l;selected=0;g("title").textContent=l.title;g("title").lang=/[가-힣]/.test(l.title)?"ko":"zh-CN";
+    const p=l.migration;g("practice").hidden=!str(p?.question);
+    g("prompt").textContent=str(p?.question);g("promptKo").textContent=str(p?.promptKo);g("answer").textContent=str(p?.answerKo);g("answerZh").textContent=str(p?.answerZh);g("sample").open=false;
+    g("search").disabled=false;g("search").value="";render();buttons();mediaStatus();
+  }catch(err){if(revision===ticket)note("没有导入："+err.message);}
+});
+g("search").addEventListener("input",render);
+g("once").addEventListener("click",()=>clip(selected,"once"));
+g("loop").addEventListener("click",()=>mode==="loop"?(v.pause(),stopMode()):clip(selected,"loop"));
+g("free").addEventListener("click",()=>{stopMode();v.play().catch(()=>note("原声未能播放。"));});
+g("speed").addEventListener("change",e=>{v.playbackRate=+e.target.value;});
+v.addEventListener("loadedmetadata",()=>{mediaOkay=Number.isFinite(v.duration)&&v.duration>0;v.playbackRate=+g("speed").value;buttons();mediaStatus();});
+v.addEventListener("error",()=>{mediaOkay=false;stopMode();note("无法读取原声。建议使用浏览器支持的 MP4 或 MP3。");});
+v.addEventListener("timeupdate",check);
+v.addEventListener("playing",wake);
+v.addEventListener("seeked",()=>{check();wake();});
+v.addEventListener("ended",()=>{const s=segment();if(mode==="loop"&&s&&s.end>=v.duration-.05){v.currentTime=s.start;v.play().catch(stopMode);}else stopMode();});
+document.addEventListener("visibilitychange",()=>{check();wake();});
+window.addEventListener("pagehide",e=>{if(!e.persisted&&objectURL)URL.revokeObjectURL(objectURL);});
+})();
+</script></html>
