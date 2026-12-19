@@ -7,8 +7,9 @@
 <p class="eyebrow">DIDI 的播客 · 001 · 25:42</p><h2 id="biliTitle" lang="ko">한국어 초급자인데 이 팟캐스트 봐도 될까요?</h2>
 <p>如果你是韩语初学者，也能用这个播客吗？</p>
 <div class="actions"><button type="button" id="biliOpen">打开 B 站原片</button> <a href="https://www.bilibili.com/video/BV1AnLq6EETe/?p=1" rel="noopener noreferrer" target="_blank">去 B 站看原页</a></div>
+<div class="actions" style="margin-top:.65rem"><label for="biliTime">跳到</label><input id="biliTime" type="text" value="00:35" placeholder="分:秒" size="8" style="width:7rem"><button id="biliJump" type="button">从这里播放</button><span id="biliStatus" role="status"></span></div>
 <iframe id="biliFrame" class="biliFrame" title="DIDI 播客第 001 期 B 站原片" referrerpolicy="no-referrer" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen hidden></iframe>
-<p class="muted">上面是官方原片，直接在本页播放；下面是独立的逐句播放器。B 站嵌入本身不能自动句末停或循环，逐句播放器要导入同版本的本地原声和时间轴。001 的完整逐句讲义尚未发布。</p></section>
+<p class="muted">上面是官方原片，直接在本页播放；下面是独立的逐句播放器。B 站可按指定时间起播。导入与本片匹配的时间轴后，点原句也可跳到句首；自动句末停和单句循环需导入本地原声。001 的完整逐句讲义尚未发布。</p></section>
 <div class="grid"><section class="card station"><h2>1 · 原声播放器</h2>
 <div class="inputs"><label>打开原声文件 <input id="media" type="file" accept="video/*,audio/*,.m4a,.mp4,.webm,.mp3,.ogg,.wav"></label><label>打开课程 / 字幕 <input id="lesson" type="file" accept=".json,.srt,.vtt"></label></div>
 <video id="player" controls playsinline preload="metadata" hidden></video>
@@ -82,7 +83,7 @@ function clip(i,next){
   selected=i; const s=segment();
   for(const a of rows.querySelectorAll(".cue.active"))a.classList.remove("active");
   rows.querySelector('[data-i="'+i+'"]')?.classList.add("active");
-  if(!s||!mediaOkay){buttons();note("再导入对应版本的原声文件，即可播放该句。");return;}
+  if(!s||!mediaOkay){buttons();if(s&&!embedSection.hidden&&jumpBili(s.start)){note("已将 B 站原片跳到该句起点；自动停和循环需本地原声。");return;}note("再导入对应版本的原声文件，即可播放该句。");return;}
   if(s.end>v.duration+.001){stopMode();note("这句时间超出原声长度，请检查是否为同一版本。");return;}
   mode=next;buttons();note("当前句 "+(i+1)+" · "+stamp(s.start)+" → "+stamp(s.end));
   v.currentTime=s.start;v.play().then(wake).catch(()=>{stopMode();note("浏览器未能播放，请检查音视频格式后重试。");});
@@ -171,7 +172,21 @@ v.addEventListener("seeked",()=>{check();wake();});
 v.addEventListener("ended",()=>{const s=segment();if(mode==="loop"&&s&&s.end>=v.duration-.05){v.currentTime=s.start;v.play().catch(stopMode);}else stopMode();});
 document.addEventListener("visibilitychange",()=>{check();wake();});
 window.addEventListener("pagehide",e=>{if(!e.persisted&&objectURL)URL.revokeObjectURL(objectURL);});
-const embedSection=document.getElementById("bili"), embed=document.getElementById("biliFrame");
+const embedSection=g("bili"), embed=g("biliFrame");
+const baseEmbed="https://player.bilibili.com/player.html?bvid=BV1AnLq6EETe&cid=41886027021&p=1&danmaku=0";
+function jumpBili(seconds){
+  if(!Number.isFinite(seconds)||seconds<0||seconds>=1542){g("biliStatus").textContent="请输入 00:00 到 25:41 之间的时间。";return false;}
+  const whole=Math.floor(seconds);
+  embed.src=baseEmbed+"&autoplay=1&t="+whole;embed.hidden=false;
+  g("biliTime").value=stamp(whole);g("biliOpen").textContent="收起 B 站原片";
+  g("biliStatus").textContent="跳转至 "+stamp(whole);return true;
+}
+function readBiliJump(){
+  const s=g("biliTime").value.trim();
+  jumpBili(/^\d+(?:\.\d+)?$/.test(s)?Number(s):parseClock(s));
+}
+g("biliJump").addEventListener("click",readBiliJump);
+g("biliTime").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();readBiliJump();}});
 function setEpisodeView(){
   const show=location.hash==="#didi-001-3p7w";
   embedSection.hidden=!show;
@@ -180,7 +195,7 @@ function setEpisodeView(){
 window.addEventListener("hashchange",setEpisodeView);setEpisodeView();
 document.getElementById("biliOpen").addEventListener("click",()=>{
   if(embed.hasAttribute("src")){embed.removeAttribute("src");embed.hidden=true;document.getElementById("biliOpen").textContent="打开 B 站原片";return;}
-  embed.src="https://player.bilibili.com/player.html?bvid=BV1AnLq6EETe&cid=41886027021&p=1&autoplay=0&danmaku=0";
+  embed.src=baseEmbed+"&autoplay=0";g("biliStatus").textContent="";
   embed.hidden=false;document.getElementById("biliOpen").textContent="收起 B 站原片";
 });
 })();
