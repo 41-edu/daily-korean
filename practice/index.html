@@ -3,6 +3,7 @@
 <style>
 :root{color-scheme:light;--paper:#f3f3e9;--ink:#173536;--soft:#526562;--rule:#ced9ce;--green:#246449;--accent:#dcecdf;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}*{box-sizing:border-box}body{margin:0}main{width:min(1100px,calc(100% - 2rem));margin:1.5rem auto 3rem}header{margin-bottom:1.15rem}h1{font-size:clamp(1.45rem,4vw,2.9rem);line-height:1.22;margin:.2rem 0 .45rem;overflow-wrap:anywhere}h2{font-size:1.16rem;margin:0 0 .65rem}h3{margin:.12rem 0 .25rem}p{margin:.5rem 0}.eyebrow,.sectionNo{letter-spacing:.09em;font-weight:700;color:var(--green);font-size:.82rem}.muted{color:var(--soft);font-size:.93rem}.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:1rem;align-items:start}.card{background:#fffefa;border:1px solid var(--rule);border-radius:1rem;padding:1rem;margin-bottom:1rem;min-width:0}.player{position:sticky;top:.75rem}.frame{display:block;width:100%;aspect-ratio:16/9;max-height:64vh;border:0;border-radius:.6rem;background:#173536;margin:.6rem 0}.actions{display:flex;flex-wrap:wrap;gap:.35rem .55rem;align-items:center}.actions input{width:6.55rem}.chip,button,input,summary,a{color:inherit}button,input{font:inherit;border:1px solid #adc6b5;border-radius:.55rem;padding:.34rem .56rem;background:#f8fbf7}button,a,summary{cursor:pointer}button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--green);outline-offset:2px}button:disabled{cursor:not-allowed;opacity:.55}button[aria-current=true]{background:var(--accent);border-color:#74a287}button[aria-pressed=true]{background:#cbe6d2;border-color:var(--green)}a{color:var(--green);text-underline-offset:.2em}.row{padding:.7rem 0;border-top:1px solid var(--rule)}.row:first-of-type{border-top:0}.stamp{background:#ebf3eb;margin-right:.35rem;white-space:nowrap;font-size:.86rem}.literal{font-weight:650}.parts{display:flex;flex-wrap:wrap;gap:.3rem .55rem;margin:.5rem 0}.unit{border-bottom:2px solid currentColor;padding-bottom:.08rem}.unit small{display:block;font-size:.75rem}.grammar{margin:.2rem 0 .2rem;padding-left:1.15rem}.batch{color:var(--green);font-weight:650}.hint{background:#f1f5f0;border-radius:.5rem;padding:.5rem .65rem}.reference{margin-top:.65rem}.reference p{padding-left:.6rem;border-left:2px solid #a8beac}.mini{font-size:.83rem}.status{min-height:1.35rem}.inline{display:inline-block}.grow{flex:1}
 @media(max-width:760px){main{margin:.9rem auto 2rem;width:calc(100% - 1rem)}.grid{grid-template-columns:minmax(0,1fr);gap:0}.player{position:static}.card{padding:.75rem}.frame{max-height:50vh}}
+.cueHead{display:flex;width:100%;gap:.65rem;align-items:baseline;text-align:left;padding:.55rem .7rem;border-radius:.65rem;color:var(--ink);background:#f5f7ef}.cueHead:hover{border-color:#6e9b82}.cueHead .stamp{border-radius:.35rem;padding:.12rem .35rem;margin:0}.cueHead .cueText{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:650}.cueHead .arrow::after{content:"＋"}.cueHead[aria-expanded=true] .arrow::after{content:"−"}.cueDetail{padding:.3rem .65rem}.groupHint{font-size:.82rem;color:var(--soft)}.transport{margin:.4rem 0}.status{margin:.3rem 0}[hidden]{display:none!important}@media (min-width:761px) and (max-width:920px){.grid{grid-template-columns:minmax(0,1fr);gap:0}.frame{max-height:45vh}.player{position:static}}@media (max-width:760px){.frame{max-height:39vh}.transport{column-gap:.35rem}.player{z-index:1}.card{margin-bottom:.65rem}}@media (max-width:760px) and (min-height:740px){.player{position:sticky;top:.35rem}.frame{max-height:30vh}}
 </style></head>
 <body><main><header><p class="eyebrow">DIDI 的播客 · 第 001 期 · 25:42</p><h1 lang="ko">한국어 초급자인데 이 팟캐스트 봐도 될까요?</h1><p>如果是韩语初学者，也能用这个播客吗？</p></header>
 <div class="grid"><section class="card player" aria-labelledby="videoTitle">
@@ -10,49 +11,83 @@
 <iframe class="frame" id="biliFrame" src="https://player.bilibili.com/player.html?bvid=BV1AnLq6EETe&amp;cid=41886027021&amp;p=1&amp;autoplay=0&amp;danmaku=0" title="DIDI 001 B 站原片" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
 <div class="actions"><label for="goTime">跳到</label><input id="goTime" type="text" placeholder="00:35" inputmode="text"><button id="go" type="button">从这里播</button><a class="mini" href="https://www.bilibili.com/video/BV1AnLq6EETe/?p=1" target="_blank" rel="noopener noreferrer">B 站原页</a></div>
 <p class="muted status" id="status" aria-live="polite"></p>
-<div class="actions"><button type="button" id="repeat" disabled>重播本句</button><button type="button" id="loop" disabled aria-pressed="false">单句循环</button></div>
-<p class="hint muted" id="loopHint">可以点句跳到句首，并重播跟读；这个 B 站嵌入暂不能从网页自动在句末停或循环。</p>
-</section><section class="card" aria-labelledby="sentTitle"><h2 id="sentTitle"><span class="sectionNo">02</span> 逐句详解</h2><p class="batch" id="progress"></p><p class="muted">点击时间听 B 站原声；色线下是各组的句子成分。</p><div id="sentences"></div></section></div>
-<section class="card" aria-labelledby="exerciseTitle"><h2 id="exerciseTitle"><span class="sectionNo">03</span> 迁移练习</h2><p id="exercise"></p><details class="reference"><summary>展开参考答案</summary><p lang="ko" id="answer"></p><p id="answerZh"></p></details></section>
+<div class="actions transport" role="group" aria-label="播放模式"><button type="button" id="sequence" aria-pressed="true">顺序播放</button><button type="button" id="loop" aria-pressed="false">单句播放</button><button type="button" id="repeat" disabled>重播本句</button></div>
+<p class="hint muted" id="loopHint" hidden></p>
+</section><section class="card" aria-labelledby="sentTitle"><h2 id="sentTitle"><span class="sectionNo">02</span> 逐句详解</h2><p class="batch" id="progress"></p><p class="muted">点句子起播并展开解析；再点同一句可收起。</p><div id="sentences"></div></section></div>
 <noscript>请启用 JavaScript 查看逐句讲解和时间戳。</noscript></main>
 <script>
-const payload={"progress":"第 1 批 · 开场 3 句（约 00:00–00:10）","sentences":[{"start":0,"end":0.66,"ko":"안녕하세요!","zh":"大家好！","groups":[["问候语／谓语",[["안녕하세요","您好／大家好","안녕하다"]]]],"grammar":["안녕하다 表示平安、无恙；안녕하- 加上带敬意的 -세요，这里是固定的礼貌问候，不用逐字译成「您平安吗」。","口语不必点明对象；这里是主播在向观众打招呼。"]},{"start":0.8,"end":5.8,"ko":"한국어로 다양한 한국 문화에 대해 이야기하는 〈Didi의 한국문화 팟캐스트〉에 오신 여러분 반갑습니다.","zh":"欢迎来到用韩语聊各类韩国文化的《Didi 的韩国文化播客》。很高兴见到大家。","groups":[["方式状语",[["한국어로","用韩语"]]],["定语从句里的谈论对象",[["다양한","多种多样的","다양하다"],["한국","韩国"],["문화에 대해","关于文化","대하다"]]],["定语从句谓语",[["이야기하는","聊、谈论……的","이야기하다"]]],["所到的地方",[["Didi의","Didi 的"],["한국문화","韩国文化"],["팟캐스트에","来到播客节目"]]],["修饰听众",[["오신","来的（尊敬说法）","오다"]]],["称呼",[["여러분","各位、大家"]]],["主句谓语",[["반갑습니다","很高兴见到大家","반갑다"]]]],"grammar":["-(으)로 标明手段或方式；한국어 以元音结尾，接 -로，整个短语修饰 이야기하다。","다양한 是形容词 다양하다 的定语形，修饰 한국 문화。N에 대해 表示「关于 N」；其中 -에 不是宾格标记。","이야기하- + -는 是动词现在定语形，修饰节目名；节目名后的 -에 标明 오다 的目的地。","오- + -시- + -ㄴ → 오신：用 -시- 尊敬到来的观众，用 -ㄴ 把已发生的「来到」变成 여러분 的定语。여러분 是对受众的称呼，主句体会这份高兴的人（主持人）不必说出。","반갑- + -습니다 是正式礼貌陈述。画面上节目名位置有断缺，这里用节目名称补注。"]},{"start":6.4,"end":10.03,"ko":"오늘은 한국어 비기너분들을 위한 에피소드예요.","zh":"今天这期是为刚开始学韩语的朋友准备的。","groups":[["时间／话题",[["오늘은","今天呢"]]],["定语从句的宾语",[["한국어","韩语"],["비기너분들을","初学的各位"]]],["定语从句谓语",[["위한","为……准备的","위하다"]]],["主句谓语",[["에피소드예요","是一期节目","에피소드이다"]]]],"grammar":["오늘 后的 -은 把「今天」设为话题，有「和别期不同，今天这期……」的语感；主句所说的「这期节目」由语境补出。","비기너 是 beginner 的外来语，-분 表尊重，-들 表复数，-을 标记 위하다 的宾语。한국어 在这里限定是哪方面的初学者。","N을/를 위한 + 名词：用于介绍受众、目的或对象。위한 是 위하다 的定语形，后面接 에피소드。","에피소드 末尾是元音，规范写法是 에피소드예요。常见口语转写也会出现 에피소드에요；学习时用 -예요。"]}],"exercise":"你要给第一次来旁听的朋友录 20 秒开场。用韩语说「大家好」「今天是为第一次接触韩语的人准备的」「我们会聊一个生活话题」。用 N을/를 위한 + 名词，但至少换掉原片的一个名词。","answer":"안녕하세요! 오늘은 한국어를 처음 접하는 분들을 위한 짧은 수업이에요. 한국어로 카페에서 주문하는 법을 이야기해 볼게요.","answerZh":"大家好！今天是一堂为刚接触韩语的朋友准备的短课。我们会用韩语聊聊怎么在咖啡馆点单。"};
-const g=id=>document.getElementById(id),f=g("biliFrame"),host=g("sentences");
-const precise=t=>label(t)+(t%1?"."+String(Math.floor((t%1)*10+.001)):"");
+const payload={"progress":"第 1 批 · 开场 3 句（约 00:00–00:10）","sentences":[{"start":0,"end":0.66,"ko":"안녕하세요!","zh":"大家好！","groups":[["问候语／谓语",[["안녕하세요","您好／大家好","안녕하다"]]]],"grammar":["안녕하다 表示平安、无恙；안녕하- 加上带敬意的 -세요，这里是固定的礼貌问候，不用逐字译成「您平安吗」。","口语不必点明对象；这里是主播在向观众打招呼。"]},{"start":0.8,"end":5.8,"ko":"한국어로 다양한 한국 문화에 대해 이야기하는 〈Didi의 한국문화 팟캐스트〉에 오신 여러분 반갑습니다.","zh":"欢迎来到用韩语聊各类韩国文化的《Didi 的韩国文化播客》。很高兴见到大家。","groups":[["方式状语",[["한국어로","用韩语"]]],["定语从句里的谈论对象",[["다양한","多种多样的","다양하다"],["한국","韩国"],["문화에 대해","关于文化","대하다"]]],["定语从句谓语",[["이야기하는","聊、谈论……的","이야기하다"]]],["所到的地方",[["Didi의","Didi 的"],["한국문화","韩国文化"],["팟캐스트에","来到播客节目"]]],["修饰听众",[["오신","来的（尊敬说法）","오다"]]],["称呼",[["여러분","各位、大家"]]],["主句谓语",[["반갑습니다","很高兴见到大家","반갑다"]]]],"grammar":["-(으)로 标明手段或方式；한국어 以元音结尾，接 -로，整个短语修饰 이야기하다。","다양한 是形容词 다양하다 的定语形，修饰 한국 문화。N에 대해 表示「关于 N」；其中 -에 不是宾格标记。","이야기하- + -는 是动词现在定语形，修饰节目名；节目名后的 -에 标明 오다 的目的地。","오- + -시- + -ㄴ → 오신：用 -시- 尊敬到来的观众，用 -ㄴ 把已发生的「来到」变成 여러분 的定语。여러분 是对受众的称呼，主句体会这份高兴的人（主持人）不必说出。","반갑- + -습니다 是正式礼貌陈述。画面上节目名位置有断缺，这里用节目名称补注。"]},{"start":6.4,"end":10.03,"ko":"오늘은 한국어 비기너분들을 위한 에피소드예요.","zh":"今天这期是为刚开始学韩语的朋友准备的。","groups":[["时间／话题",[["오늘은","今天呢"]]],["定语从句的宾语",[["한국어","韩语"],["비기너분들을","初学的各位"]]],["定语从句谓语",[["위한","为……准备的","위하다"]]],["主句谓语",[["에피소드예요","是一期节目","에피소드이다"]]]],"grammar":["오늘 后的 -은 把「今天」设为话题，有「和别期不同，今天这期……」的语感；主句所说的「这期节目」由语境补出。","비기너 是 beginner 的外来语，-분 表尊重，-들 表复数，-을 标记 위하다 的宾语。한국어 在这里限定是哪方面的初学者。","N을/를 위한 + 名词：用于介绍受众、目的或对象。위한 是 위하다 的定语形，后面接 에피소드。","에피소드 末尾是元音，规范写法是 에피소드예요。常见口语转写也会出现 에피소드에요；学习时用 -예요。"]}]};
+
+const g=id=>document.getElementById(id), f=g("biliFrame"), host=g("sentences");
 const create=(t,s,cl)=>{const e=document.createElement(t);if(s)e.textContent=s;if(cl)e.className=cl;return e;};
-const player=new URL(f.src);let selected=null, extReady=false, looping=false;
+const provider=new URL(f.src);
+const format=(t,decimal=false)=>{const a=String(Math.floor(t/60)).padStart(2,"0")+":"+String(Math.floor(t%60)).padStart(2,"0");return decimal&&t%1?a+"."+String(Math.floor((t%1)*10+.001)):a;};
 const say=x=>g("status").textContent=x;
-const label=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+String(Math.floor(t%60)).padStart(2,"0");
-function playAt(t){
-  if(!Number.isFinite(t)||t<0||t>=1542){say("请输入 00:00 到 25:41 之间的时间。");return;}
-  const u=new URL(player);u.searchParams.set("autoplay","1");u.searchParams.set("t",String(Math.round(t*10)/10));f.src=u.href;g("goTime").value=label(t);say("从 "+label(t)+" 起播");
+const hint=x=>{g("loopHint").hidden=!x;g("loopHint").textContent=x||"";};
+const op=(name,fields={})=>window.postMessage({source:"daily-korean-bili-request",op:name,...fields},location.origin);
+let selected=-1,open=-1,mode="sequence", connected=false;
+const cues=[];
+function setMode(next){
+  if(next==="loop"&&!connected){hint("这个浏览器可以顺序播放和手动重播。自动单句循环需要桌面 Chrome 或 Edge 的播放助手。");return;}
+  mode=next;g("sequence").setAttribute("aria-pressed",String(mode==="sequence"));g("loop").setAttribute("aria-pressed",String(mode==="loop"));
+  if(mode==="sequence"){if(connected)op("clear");hint("");}
+  else if(selected!==-1){playCue(selected);}
+  else hint("点一句即可单句循环。");
 }
-function choose(s,b,loop=false){
-  selected={s,b};for(const other of host.querySelectorAll("button[aria-current]"))other.removeAttribute("aria-current");
-  b.setAttribute("aria-current","true");g("repeat").disabled=false;
-  if(extReady && Number.isFinite(s.end)&&s.end>s.start){window.postMessage({source:"daily-korean-bili-request",op:loop?"loop":"play",start:s.start,end:s.end},location.origin);g("goTime").value=label(s.start);say(loop?"循环本句":"从 "+label(s.start)+" 播放本句");}
-  else playAt(s.start);
-  g("loop").disabled=!extReady||!Number.isFinite(s.end);g("loop").setAttribute("aria-pressed",String(looping&&extReady));
+function startEmbed(t){
+  const u=new URL(provider);u.searchParams.set("t",String(Math.round(t*10)/10));u.searchParams.set("autoplay","1");f.src=u.href;
+}
+function playCue(i){
+  const s=payload.sentences[i],next=payload.sentences[i+1];if(!s)return;
+  selected=i;g("repeat").disabled=false;
+  for(const [k,c] of cues.entries())c.button.setAttribute("aria-current",String(k===i));
+  g("goTime").value=format(s.start,true);
+  if(mode==="loop" && connected){
+    let end=next?.start;
+    if(!Number.isFinite(end)||end<=s.start)end=s.end;
+    if(!Number.isFinite(end)||end<=s.start){hint("这句还没有核对到结束时间。");return;}
+    op("loop",{start:s.start,end});
+    hint(next?"":"这是目前最后上线的一句，先按该句已标定的终点循环。");
+    say("循环 "+format(s.start,true)+"–"+format(end,true));
+  } else {
+    if(connected)op("seek",{start:s.start});else startEmbed(s.start);
+    say("从 "+format(s.start,true)+" 顺序播放");
+  }
+}
+function setOpen(i){
+  open=i;
+  for(const [k,c] of cues.entries()){const yes=k===i;c.button.setAttribute("aria-expanded",String(yes));c.panel.hidden=!yes;}
 }
 function manual(){
-  const x=g("goTime").value.trim(), m=/^(\d{1,2}):([0-5]\d)$/.exec(x);
-  const t=m?+m[1]*60 + +m[2] : /^\d+$/.test(x)?Number(x):NaN;
-  if(extReady && Number.isFinite(t)&&t>=0&&t<1542){window.postMessage({source:"daily-korean-bili-request",op:"seek",start:t},location.origin);say("从 "+label(t)+" 起播");}else playAt(t);
-  looping=false;g("loop").setAttribute("aria-pressed","false");
+  const x=g("goTime").value.trim(),m=/^(\d{1,2}):([0-5]\d)(?:\.(\d))?$/.exec(x);
+  const t=m?+m[1]*60 + +m[2]+(m[3]?+m[3]/10:0):/^\d+(?:\.\d)?$/.test(x)?Number(x):NaN;
+  if(!Number.isFinite(t)||t<0||t>=1542){say("请输入 00:00 到 25:41 之间的时间。");return;}
+  setMode("sequence");g("goTime").value=format(t,true);
+  if(connected)op("seek",{start:t});else startEmbed(t);say("从 "+format(t,true)+" 顺序播放");
 }
 g("go").addEventListener("click",manual);g("goTime").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();manual();}});
-g("repeat").addEventListener("click",()=>{const a=selected;if(a)choose(a.s,a.b,looping);});
-g("loop").addEventListener("click",()=>{const a=selected;if(a&&extReady){looping=!looping;choose(a.s,a.b,looping);}});
-window.addEventListener("message",e=>{if(e.source!==window||e.origin!==location.origin||e.data?.source!=="daily-korean-bili-extension")return;if(e.data.op==="ready"){extReady=true;g("loop").disabled=!selected||!Number.isFinite(selected.s.end);g("loopHint").textContent="已连接逐句控制。点句播放会在句末停止，也可启用单句循环。";} if(e.data.op==="error"){extReady=false;looping=false;g("loop").disabled=true;g("loop").setAttribute("aria-pressed","false");g("loopHint").textContent="浏览器逐句控制未连接；仍可点句跳到句首和手动重播。";}});
-f.addEventListener("load",()=>{if(extReady)window.postMessage({source:"daily-korean-bili-request",op:"probe"},location.origin);});
+g("sequence").addEventListener("click",()=>setMode("sequence"));g("loop").addEventListener("click",()=>setMode("loop"));
+g("repeat").addEventListener("click",()=>{if(selected!==-1)playCue(selected);});
+window.addEventListener("message",e=>{
+  if(e.source!==window||e.origin!==location.origin||e.data?.source!=="daily-korean-bili-extension")return;
+  if(e.data.op==="ready"){connected=true;if(mode==="sequence")hint("");}
+  if(e.data.op==="error"){connected=false;setMode("sequence");hint("逐句播放助手尚未连接；可以继续顺序播放。");}
+  if(e.data.op==="blocked"){say("浏览器需要你先在 B 站画面里点一下播放。");}
+});
+f.addEventListener("load",()=>op("probe"));
 const colors=["#216047","#7a4d21","#345680","#7a3658","#5a467b"];
 for(const [i,s] of payload.sentences.entries()){
-  const row=create("article","","row"), time=create("button",precise(s.start),"stamp");time.type="button";time.setAttribute("aria-label","从 "+label(s.start)+" 播放第 "+(i+1)+" 句");time.addEventListener("click",()=>choose(s,time,looping));
-  const original=create("span",s.ko,"literal");original.lang="ko";const h=create("h3");h.append(time,original);row.append(h,create("p",s.zh));
+  const row=create("article","","row"), button=create("button","","cueHead"), t=create("span",format(s.start,true),"stamp");
+  button.type="button";const ko=create("span",s.ko,"cueText");ko.lang="ko";
+  const arrow=create("span","","arrow");arrow.setAttribute("aria-hidden","true");button.append(t,ko,arrow);
+  button.setAttribute("aria-controls","analysis-"+i);button.setAttribute("aria-expanded","false");
+  const h=create("h3");h.append(button);row.append(h);
+  const panel=create("div","","cueDetail");panel.id="analysis-"+i;panel.hidden=true;panel.append(create("p",s.zh));
   const d=create("div","","parts");
-  for(const [j,unit] of s.groups.entries()){const u=create("span","","unit");u.style.color=colors[j%colors.length];const small=create("small",unit[0]);u.append(small);for(const [k,w] of unit[1].entries()){if(k)u.append(" ");const ko=create("span",w[0]);ko.lang="ko";u.append(ko,"（"+w[1]+(w[2]?"；原形 "+w[2]:"")+"）");}d.append(u);}
-  row.append(d);const list=create("ul","","grammar");for(const x of s.grammar)list.append(create("li",x));row.append(list);host.append(row);
+  for(const [j,unit] of s.groups.entries()){const u=create("span","","unit");u.style.color=colors[j%colors.length];const small=create("small",unit[0]);u.append(small);for(const [k,w] of unit[1].entries()){if(k)u.append(" ");const token=create("span",w[0]);token.lang="ko";u.append(token,"（"+w[1]+(w[2]?"；原形 "+w[2]:"")+"）");}d.append(u);}
+  panel.append(d);const list=create("ul","","grammar");for(const x of s.grammar)list.append(create("li",x));panel.append(list);row.append(panel);host.append(row);cues.push({button,panel});
+  button.addEventListener("click",()=>{if(open===i){setOpen(-1);return;}setOpen(i);playCue(i);});
 }
-g("progress").textContent=payload.progress;g("exercise").textContent=payload.exercise;g("answer").textContent=payload.answer;g("answerZh").textContent=payload.answerZh;
-window.postMessage({source:"daily-korean-bili-request",op:"probe"},location.origin);
+g("progress").textContent=payload.progress;
+op("probe");
 </script></body></html>
