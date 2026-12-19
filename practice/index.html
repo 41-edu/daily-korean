@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; connect-src 'none'; object-src 'none'; form-action 'none'; media-src blob:; frame-src https://player.bilibili.com; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; connect-src 'none'; object-src 'none'; form-action 'none'; media-src blob: https://d3ctxlq1ktw2nl.cloudfront.net; frame-src https://player.bilibili.com; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
 <title>韩语随身精听 · 逐句播放器</title><style>
 :root{font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;color:#17302e;background:#edf4ef;--muted:#4a615b;--line:#c4d5ca;--ink:#17302e;--accent:#205946}*{box-sizing:border-box}body{margin:0}main{width:min(1050px,calc(100% - 2rem));margin:2rem auto 4rem}header{border-bottom:1px solid var(--line);margin-bottom:1.2rem}h1,h2,h3,p{margin:.35rem 0 .8rem}h1{font-size:clamp(1.65rem,5vw,2.9rem);line-height:1.3;overflow-wrap:anywhere}h2{font-size:1.2rem}h3{font-size:1rem}.eyebrow{font-weight:700;color:var(--accent);letter-spacing:.08em}.muted,small{color:var(--muted)}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start}.card{padding:1rem;background:#fff;border:1px solid var(--line);border-radius:1rem;margin-bottom:1rem}.station{position:sticky;top:.5rem}.inputs{display:grid;gap:.7rem}label{display:block;font-weight:650}input{font:inherit;width:100%}input[type=file]{font-size:.88rem}video{display:block;width:100%;max-height:45vh;background:#17302e;border-radius:.5rem;margin:.8rem 0}video.audio{height:54px}video[hidden],section[hidden]{display:none}.actions{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}button,select{font:inherit;color:inherit;border:1px solid #92ae9f;border-radius:.55rem;padding:.35rem .55rem;background:#eef5f0}button:not(:disabled),summary,select{cursor:pointer}button[aria-pressed=true],.active{border-color:#194d3c;background:#deeee3}button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #24684c;outline-offset:2px}:disabled{opacity:.5}.rows{max-height:74vh;overflow:auto;overscroll-behavior:contain}.cue{border:1px solid var(--line);border-radius:.6rem;padding:.6rem;margin:.4rem 0}.cue.active{border-color:#397552}.cue button{display:block;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;background:transparent}.time{display:block;font-size:.8rem;color:var(--muted)}.translation{margin:.3rem 0}.group{display:inline-block;margin:.2rem .35rem .2rem 0;padding:0 .25rem .1rem;border-bottom:2px solid currentColor}.group small{display:block;font-size:.75rem}.word,.line{overflow-wrap:anywhere}.grammar{padding-left:1.2rem}.notice{min-height:1.6rem;font-size:.9rem}.fallback{color:var(--muted)}@media(max-width:720px){main{margin-top:.8rem}.grid{display:block}.station{position:static}.rows{max-height:63vh}}
 #bili[hidden],#biliFrame[hidden]{display:none}.biliFrame{display:block;aspect-ratio:16/9;width:100%;border:0;border-radius:.7rem;margin:.7rem 0;background:#17302e}a{color:#164d3b}</style><main><header><p class="eyebrow">오늘의 한국어 · 精听工作台</p><h1 id="title">把一整期，听成一句一句</h1><p class="muted">文件只在你的浏览器中打开，不会上传。本页不存放任何课程、字幕、音视频或密码。</p></header>
@@ -9,8 +9,8 @@
 <div class="actions"><button type="button" id="biliOpen">打开 B 站原片</button> <a href="https://www.bilibili.com/video/BV1AnLq6EETe/?p=1" rel="noopener noreferrer" target="_blank">去 B 站看原页</a></div>
 <div class="actions" style="margin-top:.65rem"><label for="biliTime">跳到</label><input id="biliTime" type="text" value="00:35" placeholder="分:秒" size="8" style="width:7rem"><button id="biliJump" type="button">从这里播放</button><span id="biliStatus" role="status"></span></div>
 <iframe id="biliFrame" class="biliFrame" title="DIDI 播客第 001 期 B 站原片" referrerpolicy="no-referrer" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen hidden></iframe>
-<p class="muted">上面是官方原片，直接在本页播放；下面是独立的逐句播放器。B 站可按指定时间起播。导入与本片匹配的时间轴后，点原句也可跳到句首；自动句末停和单句循环需导入本地原声。001 的完整逐句讲义尚未发布。</p></section>
-<div class="grid"><section class="card station"><h2>1 · 原声播放器</h2>
+<p class="muted">上面是官方原片，直接在本页播放；下面是独立的逐句播放器。B 站可按指定时间起播。导入与本片匹配的时间轴后，点原句也可跳到句首；自动句末停和单句循环可用下方独立的原声播放器，需要对应版本的逐句时间轴。001 的完整逐句讲义尚未发布。</p></section>
+<div class="grid"><section class="card station"><h2>1 · 原声播放器</h2><div id="officialBox" class="card" hidden><button id="official" type="button">打开 Didi 发布的原声</button><p class="muted">官方播客版 22:58，与 B 站版分开计时。逐句播放只用另行核对过的原声时间，不把视频时间直接套上去。</p></div>
 <div class="inputs"><label>打开原声文件 <input id="media" type="file" accept="video/*,audio/*,.m4a,.mp4,.webm,.mp3,.ogg,.wav"></label><label>打开课程 / 字幕 <input id="lesson" type="file" accept=".json,.srt,.vtt"></label></div>
 <video id="player" controls playsinline preload="metadata" hidden></video>
 <div class="actions"><button type="button" id="once" disabled>播当前句</button><button type="button" id="loop" aria-pressed="false" disabled>单句循环</button><button type="button" id="free" disabled>整段播放</button><button type="button" id="follow" aria-pressed="false" disabled>自动跟句</button><label>语速 <select id="speed"><option>0.75</option><option>0.9</option><option selected>1</option><option>1.15</option></select></label></div>
@@ -51,7 +51,7 @@ function parseLesson(raw, name) {
     return s;
   });
   if (segments.some((s,i)=>i && s.start<segments[i-1].start)) throw Error("句子未按时间顺序排列。");
-  return {title:lesson.subtitleKo||lesson.titleKo||lesson.subtitle||lesson.title||name,segments,duration:lesson.timedVideo?.duration??lesson.duration,migration:lesson.migration};
+  return {title:lesson.subtitleKo||lesson.titleKo||lesson.subtitle||lesson.title||name,segments,duration:lesson.timedVideo?.duration??lesson.duration,migration:lesson.migration,audioReference:lesson.audioReference,audioRanges:lesson.audioReference==="didi-ep142" ? segments.flatMap((s,i)=>typeof s.audioStart==="number"&&typeof s.audioEnd==="number"&&Number.isFinite(s.audioStart)&&Number.isFinite(s.audioEnd)&&s.audioStart>=0&&s.audioEnd>s.audioStart&&s.audioEnd<=1377.81?[{start:s.audioStart,end:s.audioEnd,index:i}]:[]).sort((a,b)=>a.start-b.start) : []};
 }
 function decision(mode, segment, current, seeking, paused) {
   if (!mode || !segment || seeking || paused || current<segment.end) return null;
@@ -62,15 +62,17 @@ function decision(mode, segment, current, seeking, paused) {
 "use strict";
 const g=id=>document.getElementById(id), el=(tag,text,cl)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cl)e.className=cl;return e;};
 const v=g("player"), rows=g("rows");
-let lesson=null, selected=-1, mode=null, objectURL=null, raf=0, revision=0, mediaOkay=false, follow=false, lastFollow=-2;
+let lesson=null, selected=-1, mode=null, objectURL=null, raf=0, revision=0, mediaOkay=false, follow=false, lastFollow=-2, mediaKind=null;
 const segment=()=>lesson?.segments[selected];
+const playable=()=>{const s=segment();if(!s)return null;if(mediaKind!=="official")return s;
+  return lesson.audioRanges.find(a=>a.index===selected)||null;};
 const str=x=>typeof x==="string"?x:"";
 const stamp=t=>[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t)%60].map(x=>String(x).padStart(2,"0")).join(":").replace(/^00:/,"");
 const note=x=>g("status").textContent=x;
 function buttons() {
-  g("once").disabled=g("loop").disabled=!segment()||!mediaOkay;
+  g("once").disabled=g("loop").disabled=!playable()||!mediaOkay;
   g("free").disabled=!mediaOkay;
-  g("follow").disabled=!mediaOkay||!lesson;
+  g("follow").disabled=!mediaOkay||!lesson||(mediaKind==="official"&&!lesson.audioRanges.length);
   g("follow").setAttribute("aria-pressed",String(follow));
   g("loop").setAttribute("aria-pressed",String(mode==="loop"));
 }
@@ -95,19 +97,21 @@ function moveHighlight(i, reveal){
 }
 function syncSentence(){
   if(!follow||!lesson||!mediaOkay||mode||v.seeking)return;
-  const i=sentenceAt(lesson.segments,v.currentTime);
+  const official=mediaKind==="official";
+  const k=sentenceAt(official?lesson.audioRanges:lesson.segments,v.currentTime);
+  const i=k>=0&&official?lesson.audioRanges[k].index:k;
   if(i>=0&&i!==lastFollow){lastFollow=i;moveHighlight(i,true);buttons();}
   if(i<0)lastFollow=-2;
 }
 function check(){
   syncSentence();
-  const s=segment(), action=decision(mode,s,v.currentTime,v.seeking,v.paused);
+  const s=playable(), action=decision(mode,s,v.currentTime,v.seeking,v.paused);
   if(action==="restart")v.currentTime=s.start;
   if(action==="stop"){v.pause();v.currentTime=s.end;stopMode();}
 }
 function clip(i,next){
-  moveHighlight(i,false);const s=segment();
-  if(!s||!mediaOkay){buttons();if(s&&!embedSection.hidden&&jumpBili(s.start)){note("已将 B 站原片跳到该句起点；自动停和循环需本地原声。");return;}note("再导入对应版本的原声文件，即可播放该句。");return;}
+  moveHighlight(i,false);const cue=segment(),s=playable();
+  if(!s||!mediaOkay){buttons();if(cue&&!embedSection.hidden&&jumpBili(cue.start)){note("已将 B 站原片跳到该句起点；这句还没有核对过独立原声的起止时间。");return;}note("再导入对应版本的原声文件，即可播放该句。");return;}
   if(s.end>v.duration+.001){stopMode();note("这句时间超出原声长度，请检查是否为同一版本。");return;}
   mode=next;buttons();note("当前句 "+(i+1)+" · "+stamp(s.start)+" → "+stamp(s.end));
   v.currentTime=s.start;v.play().then(wake).catch(()=>{stopMode();note("浏览器未能播放，请检查音视频格式后重试。");});
@@ -159,6 +163,7 @@ function render(){
 }
 function mediaStatus(){
   const d=lesson?.duration;
+  if(mediaKind==="official"&&mediaOkay){note(lesson?.audioRanges.length?"已打开 Didi 官方原声；使用独立核对的原声时间轴。":"已打开 Didi 官方原声。可连续收听；自动跟句需单独核对的原声时间轴。");return;}
   if(mediaOkay&&typeof d==="number"&&Math.abs(d-v.duration)>2)note("原声与课程标注时长不一致，请核对是否为同一版本。");
   else if(mediaOkay&&lesson)note("已打开原声和逐句资料；点一句开始。");
   else if(mediaOkay)note("原声已打开，请导入对应的逐句资料。");
@@ -166,7 +171,7 @@ function mediaStatus(){
 }
 g("media").addEventListener("change",e=>{
   const f=e.currentTarget.files[0];if(!f)return;
-  stopMode();v.pause();mediaOkay=false;buttons();
+  stopMode();v.pause();mediaOkay=false;mediaKind="file";buttons();
   if(objectURL)URL.revokeObjectURL(objectURL);
   objectURL=URL.createObjectURL(f);v.src=objectURL;v.hidden=false;
   v.classList.toggle("audio",f.type.startsWith("audio/")||/\.(m4a|mp3|wav|ogg|opus|aac)$/i.test(f.name));v.load();
@@ -190,11 +195,11 @@ g("free").addEventListener("click",()=>{stopMode();lastFollow=-2;syncSentence();
 g("follow").addEventListener("click",()=>{follow=!follow;lastFollow=-2;buttons();syncSentence();note(follow?"已开启自动跟句；播放本地原声时会高亮当前句并展开解析。":"自动跟句已关闭。");});
 g("speed").addEventListener("change",e=>{v.playbackRate=+e.target.value;});
 v.addEventListener("loadedmetadata",()=>{mediaOkay=Number.isFinite(v.duration)&&v.duration>0;v.playbackRate=+g("speed").value;buttons();mediaStatus();});
-v.addEventListener("error",()=>{mediaOkay=false;stopMode();note("无法读取原声。建议使用浏览器支持的 MP4 或 MP3。");});
+v.addEventListener("error",()=>{mediaOkay=false;stopMode();note("无法读取原声。官方音源可能暂不可用；本地文件建议用 MP4 或 MP3。");});
 v.addEventListener("timeupdate",check);
 v.addEventListener("playing",wake);
 v.addEventListener("seeked",()=>{check();wake();});
-v.addEventListener("ended",()=>{const s=segment();if(mode==="loop"&&s&&s.end>=v.duration-.05){v.currentTime=s.start;v.play().catch(stopMode);}else stopMode();});
+v.addEventListener("ended",()=>{const s=playable();if(mode==="loop"&&s&&s.end>=v.duration-.05){v.currentTime=s.start;v.play().catch(stopMode);}else stopMode();});
 document.addEventListener("visibilitychange",()=>{check();wake();});
 window.addEventListener("pagehide",e=>{if(!e.persisted&&objectURL)URL.revokeObjectURL(objectURL);});
 const embedSection=g("bili"), embed=g("biliFrame");
@@ -202,7 +207,7 @@ const baseEmbed="https://player.bilibili.com/player.html?bvid=BV1AnLq6EETe&cid=4
 function jumpBili(seconds){
   if(!Number.isFinite(seconds)||seconds<0||seconds>=1542){g("biliStatus").textContent="请输入 00:00 到 25:41 之间的时间。";return false;}
   const whole=Math.floor(seconds);
-  embed.src=baseEmbed+"&autoplay=1&t="+whole;embed.hidden=false;
+  v.pause();stopMode();embed.src=baseEmbed+"&autoplay=1&t="+whole;embed.hidden=false;
   g("biliTime").value=stamp(whole);g("biliOpen").textContent="收起 B 站原片";
   g("biliStatus").textContent="跳转至 "+stamp(whole);return true;
 }
@@ -214,13 +219,21 @@ g("biliJump").addEventListener("click",readBiliJump);
 g("biliTime").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();readBiliJump();}});
 function setEpisodeView(){
   const show=location.hash==="#didi-001-3p7w";
-  embedSection.hidden=!show;
+  embedSection.hidden=g("officialBox").hidden=!show;
   if(!show&&embed.hasAttribute("src")){embed.removeAttribute("src");embed.hidden=true;document.getElementById("biliOpen").textContent="打开 B 站原片";}
 }
 window.addEventListener("hashchange",setEpisodeView);setEpisodeView();
+g("official").addEventListener("click",()=>{
+  if(embed.hasAttribute("src"))g("biliOpen").click();
+  stopMode();v.pause();mediaOkay=false;mediaKind="official";lastFollow=-2;buttons();
+  if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null;}
+  v.hidden=false;v.classList.add("audio");
+  v.src="https://d3ctxlq1ktw2nl.cloudfront.net/staging/2026-3-22/422586884-44100-2-cc214b8a3c2cf.mp3";
+  note("正在打开官方播客原声…");v.load();
+});
 document.getElementById("biliOpen").addEventListener("click",()=>{
   if(embed.hasAttribute("src")){embed.removeAttribute("src");embed.hidden=true;document.getElementById("biliOpen").textContent="打开 B 站原片";return;}
-  embed.src=baseEmbed+"&autoplay=0";g("biliStatus").textContent="";
+  v.pause();stopMode();embed.src=baseEmbed+"&autoplay=0";g("biliStatus").textContent="";
   embed.hidden=false;document.getElementById("biliOpen").textContent="收起 B 站原片";
 });
 })();
