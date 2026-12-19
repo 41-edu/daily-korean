@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "series": "DIDI 的播客",
+  "episodes": [
+    {
+      "number": 1,
+      "titleKo": "한국어 초급자인데 이 팟캐스트 봐도 될까요?",
+      "titleZh": "如果是韩语初学者，也能用这个播客吗？",
+      "duration": "25:42",
+      "path": "practice/",
+      "bvid": "BV1AnLq6EETe",
+      "cid": "41886027021",
+      "part": 1
+    }
+  ]
+}
