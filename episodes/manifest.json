@@ -29,6 +29,20 @@
       "durationSeconds": 2799,
       "publisherId": "bwaHMZ4mVTE",
       "publisherLabel": "Didi 与泰雄 · 作者原片"
+    },
+    {
+      "number": 3,
+      "titleKo": "죽고 싶지만 떡볶이는 먹고 싶어",
+      "titleZh": "死之前还想好好吃年糕",
+      "bvid": "BV1AnLq6EETe",
+      "cid": 39033307656,
+      "part": 3,
+      "durationSeconds": 3451,
+      "publisherId": "Iv413LppJWM",
+      "duration": "57:31",
+      "path": "episodes/003/",
+      "dataPath": "episodes/003/cues.js",
+      "publisherLabel": "Didi · 作者原片"
     }
   ]
 }
