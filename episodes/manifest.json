@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "series": "DIDI 的播客",
   "episodes": [
     {
@@ -10,7 +10,11 @@
       "path": "practice/",
       "bvid": "BV1AnLq6EETe",
       "cid": "41886027021",
-      "part": 1
+      "part": 1,
+      "dataPath": "episodes/001/cues.js",
+      "durationSeconds": 1542,
+      "publisherId": "Wzxi7nSqETk",
+      "publisherLabel": "原作者 Didi · Ep.142"
     },
     {
       "number": 2,
@@ -20,7 +24,11 @@
       "bvid": "BV1AnLq6EETe",
       "cid": "38597364591",
       "part": 2,
-      "duration": "46:39"
+      "duration": "46:39",
+      "dataPath": "episodes/002/cues.js",
+      "durationSeconds": 2799,
+      "publisherId": "bwaHMZ4mVTE",
+      "publisherLabel": "Didi 与泰雄 · 作者原片"
     }
   ]
 }

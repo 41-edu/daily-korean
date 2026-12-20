@@ -1,36 +1,48 @@
-import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
-import {resolve,dirname} from 'node:path';
-import {fileURLToPath} from 'node:url';
-const base=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const read=p=>readFileSync(resolve(base,p),'utf8');
-const write=(p,s)=>writeFileSync(resolve(base,p),s);
-const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const prefix='/daily-korean/';
-const label=n=>String(n).padStart(3,'0');
-const data=JSON.parse(read('episodes/manifest.json'));
-if(data.schema!==1||!Array.isArray(data.episodes)||!data.episodes.length)throw Error('Missing episode manifest');
-const episodes=data.episodes.toSorted((a,b)=>b.number-a.number);
-const ids=new Set(), paths=new Set();
+import {readFileSync, writeFileSync, mkdirSync} from "node:fs";
+import {dirname, resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+const folder="/daily-korean/";
+const read=p=>readFileSync(resolve(root,p),"utf8");
+const write=(p,html)=>{const target=resolve(root,p);mkdirSync(dirname(target),{recursive:true});writeFileSync(target,html);};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c]);
+const label=id=>String(id).padStart(3,"0");
+const manifest=JSON.parse(read("episodes/manifest.json")), template=read("tools/didi-lesson.template.html");
+if(manifest.schema!==2||!Array.isArray(manifest.episodes)||!manifest.episodes.length)throw Error("Missing episode manifest");
+const episodes=manifest.episodes.toSorted((a,b)=>a.number-b.number);
+const seen=new Set(), total=[];
 for(const e of episodes){
- if(!Number.isInteger(e.number)||e.number<1||e.number>999||ids.has(e.number)||paths.has(e.path)||
-   e.path!==(e.number===1?'practice/':'episodes/'+label(e.number)+'/')||
-   !String(e.titleZh||'').trim()||!String(e.titleKo||'').trim()||!/^(?:\d+:)?\d{1,3}:\d\d$/.test(e.duration)||
-   !/^BV[\w]{10}$/.test(e.bvid)||!/^\d{5,}$/.test(e.cid)||!Number.isInteger(e.part)||e.part<1)
-   throw Error('Invalid episode metadata for '+e.number);
- ids.add(e.number);paths.add(e.path);
- const source=read(e.path+'index.html');
- if(!source.includes('const payload=')||!source.includes(e.bvid)||!source.includes(e.cid)||
-    !source.includes('https://player.bilibili.com/')) throw Error('Lesson source mismatch for '+e.number);
+ const n=e.number, tag=label(n);
+ if(!Number.isInteger(n)||n<1||n>999||seen.has(n)||e.path!==(n===1?"practice/":"episodes/"+tag+"/")||
+    e.dataPath!=="episodes/"+tag+"/cues.js"||!e.titleKo||!e.titleZh||!e.publisherLabel||
+    !/^BV[A-Za-z0-9]{10}$/.test(e.bvid)||!/^[1-9]\d{4,19}$/.test(e.cid)||
+    !Number.isInteger(e.part)||e.part<1||e.part>9999||!Number.isFinite(e.durationSeconds)||e.durationSeconds<=0||
+    !/^(?:\d+:)?\d{1,3}:\d{2}$/.test(e.duration)||!/^[A-Za-z0-9_-]{11}$/.test(e.publisherId))
+    throw Error("Invalid metadata for "+n);
+ const sum=e.duration.split(":").reduce((a,b)=>60*a+Number(b),0);
+ if(Math.abs(sum-e.durationSeconds)>=1)throw Error("Duration mismatch for "+n);
+ seen.add(n);
+ const content=read(e.dataPath).trim();
+ const prefix="globalThis.dailyKoreanLesson=";
+ if(!content.startsWith(prefix)||!content.endsWith(";"))throw Error("Expected plain cue data for "+n);
+ const payload=JSON.parse(content.slice(prefix.length,-1));
+ const words=payload.sentences;
+ if(!Array.isArray(words)||!words.length||words.some((x,i)=>!x.ko||!x.zh||!Array.isArray(x.groups)||!x.groups.length||!Array.isArray(x.grammar)||!x.grammar.length||
+       !Number.isFinite(x.start)||!Number.isFinite(x.end)||x.start<0||x.end<=x.start||x.end>e.durationSeconds+.6||
+       (i>0&&words[i-1].start>=x.start)))
+    throw Error("Invalid 001-style cue details or timing in "+n);
+ total.push([tag,words.length]);
+ const player="https://player.bilibili.com/player.html?bvid="+e.bvid+"&cid="+e.cid+"&p="+e.part+"&autoplay=0&danmaku=0";
+ const orig="https://www.bilibili.com/video/"+e.bvid+"/?p="+e.part;
+ const fields={NUMBER:esc(tag),DURATION:esc(e.duration),TITLE_KO:esc(e.titleKo),TITLE_ZH:esc(e.titleZh),
+   PLAYER_URL:esc(player),ORIGINAL_BILI_URL:esc(orig),ORIGINAL_BILI_JS:orig,
+   DATA_URL:esc(folder+e.dataPath),AUTHOR_URL:esc("https://www.youtube.com/watch?v="+e.publisherId),
+   AUTHOR_LABEL:esc(e.publisherLabel),TIME_CAP:String(e.durationSeconds+.6)};
+ const compiled=template.replace(/\{\{([A-Z_]+)\}\}/g,(_,k)=>{if(!(k in fields))throw Error("Unknown template field "+k);return fields[k];});
+ if(!compiled.includes("id=\"biliFrame\"")||compiled.includes("{{")||!compiled.includes("original-v3-bridge-v1"))throw Error("Bad lesson template");
+ write(e.path+"index.html",compiled);
 }
-const newest=episodes[0];
-const nav='<nav class="didi-nav" aria-label="课程导航"><span>最新一期 · '+label(newest.number)+'</span><a href="'+prefix+'archive/">全部课程（'+episodes.length+'）</a></nav>';
-const mobileCss='.didi-nav{display:flex;justify-content:center;align-items:center;gap:.65rem;color:var(--soft);font-size:.75rem;margin:.18rem 0 0}.didi-nav a{color:var(--green);text-decoration:underline;text-underline-offset:.18em}.didi-nav a:focus-visible{outline:2px solid var(--green)}';
-const original=read(newest.path+'index.html');
-if(!original.includes('</header>')||!original.includes('</style>'))throw Error('Unexpected lesson layout');
-const root=original.replace('</header>',nav+'</header>').replace('</style>',mobileCss+'</style>')
- .replace('</head>','<meta name="didi-public-home" content="episode-'+label(newest.number)+'-archive-v1"></head>');
-write('index.html',root);
-const items=episodes.map(e=>'<li><a href="'+prefix+e.path+'"><span class="number">'+label(e.number)+'</span><span class="names"><strong lang="ko">'+escape(e.titleKo)+'</strong><span>'+escape(e.titleZh)+'</span></span><time>'+escape(e.duration)+'</time></a></li>').join('\n');
-mkdirSync(resolve(base,'archive'),{recursive:true});
-write('archive/index.html','<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'"><title>DIDI 的播客 · 课程档案</title><style>*{box-sizing:border-box}body{margin:0;background:#f3f3e9;color:#173536;font:16px/1.6 system-ui,sans-serif}main{max-width:48rem;margin:auto;padding:clamp(1rem,5vw,3rem)}h1{margin:.4rem 0 0;font-size:clamp(1.5rem,6vw,2.5rem)}p{margin:.4rem 0 1.2rem;color:#536762}a{color:#23644b;text-underline-offset:.2em}a:focus-visible{outline:2px solid #23644b;outline-offset:3px}ol{list-style:none;margin:0 0 2rem;padding:0;display:grid;gap:.65rem}li a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.65rem;align-items:start;padding:.85rem;color:inherit;text-decoration:none;background:#fffef8;border:1px solid #ced9ce;border-radius:.7rem}li a:hover{border-color:#498468}.number{font-variant-numeric:tabular-nums;font-weight:700;color:#23644b}.names{display:grid;gap:.2rem;overflow-wrap:anywhere}.names span,time{color:#536762;font-size:.82rem}time{white-space:nowrap}</style></head><body><main><nav><a href="'+prefix+'">← 回到最新一期</a></nav><h1>DIDI 的播客｜课程档案</h1><p>已发布 '+episodes.length+' 期，最新的在前。每一期都有固定链接。</p><ol>'+items+'</ol><a href="'+prefix+'daily-lessons.html">以前的每日韩语课程</a></main></body></html>\n');
-console.log('Archive: '+episodes.length+' episode(s), latest '+label(newest.number));
+const items=episodes.map((e,i)=>'<li><a href="'+folder+e.path+'"><span class="number">'+label(e.number)+'</span><span class="names"><strong lang="ko">'+esc(e.titleKo)+'</strong><span>'+esc(e.titleZh)+'</span></span><time>'+esc(e.duration)+'</time></a></li>').join("\n");
+const home='<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="didi-index" content="all-episodes-v2"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'"><title>每日韩语 · 全部期数</title><style>*{box-sizing:border-box}body{margin:0;background:#f3f3e9;color:#173536;font:16px/1.6 system-ui,sans-serif}main{max-width:49rem;margin:auto;padding:clamp(1rem,5vw,3rem)}h1{margin:.2rem 0 0;font-size:clamp(1.5rem,6vw,2.55rem);line-height:1.2}.sub{margin:0;color:#23644b;font-size:.77rem;font-weight:750;letter-spacing:.1em}.total{margin:.5rem 0 1.25rem;color:#536762}a{color:#23644b;text-underline-offset:.2em}a:focus-visible{outline:2px solid #23644b;outline-offset:3px}ol{list-style:none;margin:0 0 1.75rem;padding:0;display:grid;gap:.65rem}li a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.65rem;align-items:start;padding:.85rem;color:inherit;text-decoration:none;background:#fffef8;border:1px solid #ced9ce;border-radius:.7rem}li a:hover{border-color:#498468}.number{font-variant-numeric:tabular-nums;font-weight:700;color:#23644b}.names{display:grid;gap:.2rem;overflow-wrap:anywhere}.names span,time{color:#536762;font-size:.82rem}time{white-space:nowrap}</style></head><body><main><p class="sub">每日韩语 · 오늘의 한국어</p><h1>DIDI 的播客</h1><p class="total">全部期数 · 已发布 '+episodes.length+' 期</p><ol aria-label="全部期数">'+items+'</ol><a href="'+folder+'daily-lessons.html">以前的每日韩语课程</a></main></body></html>\n';
+write("index.html",home);write("archive/index.html",home);
+console.log("Built episode index and shared-layout lessons:",JSON.stringify(total));

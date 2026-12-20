@@ -1,7 +1,8 @@
-# DIDI 课程档案与发布
+# DIDI 课程首页与发布流程
 
-- 公开首页：`/daily-korean/`，显示最新已发布的整期精听。
-- 课程档案：`/daily-korean/archive/`。旧的每日韩语课保留在 `/daily-korean/daily-lessons.html`。
-- 001 的固定链接是 `/daily-korean/practice/`；从 002 起，各期为 `/daily-korean/episodes/NNN/`。不要覆盖以前课程。
-- 新一期：只在收到用户可用于公开发布的字幕之后制作最终双语页。保存该期独立的 `index.html`；保留作者与 B 站来源、真实时间点及展开解析。先加该期的 `episodes/manifest.json` 条目，再运行 `node tools/build-didi-archive.mjs` 生成首页与档案。请在同一次 Git 提交加入独立课、清单与两个生成页面。一个来源无法准确匹配的片段不要当作已核实字幕。
-- 新一期跳转须使用其准确的 BVID、CID 和分 P，并保留单句／顺序模式中已经核准的行为。不要把待听校估计当成精确循环。任何私有库存、账号数据、私聊、原始制作文件都不要加入公开仓库。
+- 公开首页 `/daily-korean/` 显示全部期数，按编号排列，不直接打开某一期。旧 `/daily-korean/archive/` 同样显示这份列表。旧日课仍在 `/daily-korean/daily-lessons.html`。
+- 001 固定链接是 `/daily-korean/practice/`；从 002 起用 `/daily-korean/episodes/NNN/`。两种链接均保留，所有课程都有「返回首页」。
+- **唯一课程界面模板**是 `tools/didi-lesson.template.html`，来自 001。每期的人机交互、手机布局、句法/词义展示、B 站播放助手协议全部共用；不要把上一期生成的 HTML 复制成新模板。
+- 经用户提交授权公开的字幕并完成对齐后，只加该期 `episodes/NNN/cues.js`（`globalThis.dailyKoreanLesson={"sentences":[...]};`）与 `episodes/manifest.json` 一条元数据。真实原片的 BVID、CID、P、时长、作者来源必须逐一核对。播放器默认用原来的 B 站标准嵌入，由已验证的 v3.1 助手跟踪；不要强制改成手机版 iframe。
+- 运行 `node tools/build-didi-archive.mjs` 生成全期列表及详情。检查既有课程的固定链接、详情「返回首页」，新增课程完整双语以及工具栏、首中尾点播和单句循环，再在同一提交里发布数据、清单和生成页。
+- 每句验收细则见 `LESSON_QUALITY.md`。录制时钟的约值必须诚实标注，不能关闭后半段循环或伪称精确。未收到可公开发布的字幕不发布，也不提交私聊或内部备课文件。

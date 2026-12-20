@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://player.bilibili.com https://www.bilibili.com/blackboard/webplayer/mbplayer.html; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'"><title>Didi {{NUMBER}} · 韩语逐句精听</title>
+<style>
+:root{color-scheme:light;--paper:#f3f3e9;--ink:#173536;--soft:#536762;--rule:#ced9ce;--green:#246449;--accent:#dcecdf;--sheet:#fffefa;--video-h:min(45dvh,390px);--lyric-h:clamp(165px,32dvh,340px);background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}body{margin:0}main{width:min(920px,calc(100% - 2rem));margin:.9rem auto 1.5rem}header{margin-bottom:.7rem;text-align:center}header p{margin:.28rem 0}.eyebrow,.sectionNo{letter-spacing:.1em;font-weight:700;color:var(--green);font-size:.78rem}h1{font-size:clamp(1.3rem,3.5vw,2.42rem);line-height:1.23;margin:.15rem 0;overflow-wrap:anywhere}h2{font-size:1rem;margin:0}.player,.lyrics{background:var(--sheet);border:1px solid var(--rule);border-radius:1rem}.player{padding:.55rem .75rem;margin-bottom:.7rem}.frame{display:block;width:100%;max-width:calc(var(--video-h) * 16 / 9);aspect-ratio:16 / 9;max-height:var(--video-h);border:0;border-radius:.55rem;background:#173536;margin:0 auto}
+.toolbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.35rem .65rem;margin:.5rem 0 0}.toolbar a{margin-left:.35rem;font-size:.8rem;color:var(--green);text-underline-offset:.2em}.modes{display:flex;gap:2px;padding:2px;border-radius:1rem;background:#eaf0e9}.modes button,.back{border:0;background:transparent;padding:.29rem .62rem;border-radius:1rem;font:inherit;font-size:.9rem;color:var(--ink)}.modes button[aria-pressed=true]{background:var(--green);color:white}.hint,.status{margin:.42rem auto 0;max-width:660px;font-size:.87rem;color:var(--soft);text-align:center}.lyrics{padding:.48rem .75rem}.lyricHead{display:flex;justify-content:space-between;align-items:center;gap:.35rem .7rem;flex-wrap:wrap;padding:.05rem .3rem .42rem;border-bottom:1px solid var(--rule)}.lyricHead .batch{color:var(--soft);font-size:.8rem}.lyricHead .back{color:#18563e;max-width:max-content;background:#e3eee6;font-size:.8rem}
+.lyricView{height:var(--lyric-h);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;position:relative;padding:0 .25rem;scroll-behavior:auto}.spacer{height:max(.25rem,calc(var(--lyric-h) / 2 - 1.75rem));pointer-events:none}.row{margin:.25rem 0}.cueBar{display:grid;grid-template-columns:4.6rem minmax(0,1fr);gap:.35rem;align-items:stretch;border:1px solid transparent;border-radius:.62rem}.cueBar.is-selected{border-color:#b8cdbb}.cueBar.is-playing{background:#e0eee2;border-color:#7ba589}.cueBar.is-playing .cueText{font-weight:760}.stamp,.toggle{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer}.stamp{text-align:center;color:var(--green);font-size:.86rem;text-decoration:underline;text-underline-offset:.2em}.toggle{padding:.55rem .45rem;text-align:left;display:flex;gap:.35rem;align-items:baseline}.cueText{flex:1;min-width:0;overflow-wrap:anywhere}.arrow{font-size:.87rem;color:var(--green)}.arrow::after{content:"▾"}.toggle[aria-expanded=true] .arrow::after{content:"▴"}
+button,a{cursor:pointer}button:focus-visible,a:focus-visible,.lyricView:focus-visible{outline:2px solid var(--green);outline-offset:1px}[hidden]{display:none!important}.cueDetail{padding:.2rem .5rem .35rem .7rem;margin-left:4.9rem;font-size:.94rem}.cueDetail>p{margin:.25rem 0}.parts{display:flex;flex-wrap:wrap;gap:.28rem .5rem;margin:.35rem 0}.unit{border-bottom:2px solid currentColor;padding-bottom:.06rem}.unit small{display:block;font-size:.74rem}.grammar{margin:.25rem 0;padding-left:1.12rem}
+@media(max-width:650px){:root{--video-h:40svh;--lyric-h:clamp(152px,35svh,305px)}main{width:calc(100% - .75rem);margin:.55rem auto 1rem}header{margin-bottom:.5rem}header p{font-size:.86rem}.player,.lyrics{border-radius:.72rem;padding:.4rem}.lyricHead{padding:.08rem .25rem .35rem}.cueBar{grid-template-columns:3.6rem minmax(0,1fr);gap:.16rem}.stamp{font-size:.78rem}.toggle{padding:.44rem .28rem}.cueDetail{margin-left:.25rem}.toolbar{gap:.25rem .5rem}}
+@media (orientation:landscape) and (max-height:560px){:root{--video-h:46svh;--lyric-h:clamp(115px,34svh,220px)}h1{font-size:1.22rem}}
+
+/* A single viewport: the player keeps its proportions; lyrics fill the remainder. */
+:root{--stage-cap:clamp(142px,48dvh,510px);--spacer:.25rem}
+html,body{margin:0;min-width:0}
+main{box-sizing:border-box;block-size:100vh;block-size:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:clamp(.42rem,1.2dvh,.75rem);max-width:980px;width:min(980px,calc(100% - 2rem));margin:0 auto;padding-block:max(.65rem,env(safe-area-inset-top)) max(.65rem,env(safe-area-inset-bottom));min-width:0}
+header,.player,.lyrics{margin:0}
+.player{padding:.48rem .65rem;min-width:0}
+.frame{max-width:calc(var(--stage-cap) * 1.7777778);max-height:var(--stage-cap);width:100%;height:auto}
+.lyrics{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;min-width:0}
+.lyricView{height:auto;min-height:0;max-height:none;container-type:size}
+.spacer{height:var(--spacer)}
+@supports(height:1cqh){.spacer{height:max(.25rem,calc(50cqh - 1.55rem))}}
+@media(max-width:650px){
+ :root{--stage-cap:43dvh}
+ main{width:calc(100% - .75rem);gap:.45rem;padding-top:max(.42rem,env(safe-area-inset-top));padding-bottom:max(.42rem,env(safe-area-inset-bottom));padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+ .player{padding:.36rem}.lyrics{padding:.36rem}.toolbar{margin-top:.34rem}
+}
+@media(orientation:landscape) and (max-height:570px){
+ :root{--stage-cap:40dvh}main{gap:.34rem;padding-block:max(.3rem,env(safe-area-inset-top)) max(.3rem,env(safe-area-inset-bottom))}
+ header .eyebrow{font-size:.69rem}h1{font-size:clamp(1rem,3.7vh,1.42rem)}header>p:last-child{font-size:.78rem;margin:0}
+ .frame{border-radius:.38rem}.lyrics{padding:.28rem .45rem}.player{padding:.28rem}.toolbar{margin-top:.22rem}
+}
+@media(max-height:325px){main{block-size:auto;min-block-size:100dvh;grid-template-rows:auto auto minmax(105px,1fr)}.lyricView{min-height:105px}}
+.toolbar #notesOnly{font-size:.8rem;padding:.25rem .5rem;background:#e3eee6;color:#18563e}.toolbar #notesOnly[aria-pressed=true]{background:#d4e9d9}.cueText{display:flex;flex-direction:column;gap:.13rem}.cueKo,.cueZh{display:block;overflow-wrap:anywhere}.cueZh{font-size:.83em;font-weight:400;color:var(--soft);line-height:1.43}.cueBar.is-playing .cueZh{color:var(--ink)}.cueDetail{border-top:1px solid var(--rule);margin-top:.28rem}.cueLabel{display:block;color:var(--soft);font-size:.72em;font-weight:450;letter-spacing:.035em}@media(max-width:650px){.cueText{gap:.03rem}.cueZh{font-size:.85em}}.creator{color:var(--green);font-size:.76rem;text-underline-offset:.16em}.cueLabel{letter-spacing:.015em}.detailLabel{font-size:.78rem;font-weight:750;color:var(--green);margin:.5rem 0 .24rem;letter-spacing:.03em}.parts{gap:.45rem .72rem;align-items:flex-start;margin:.2rem 0 .7rem}.parts .unit{padding:.13rem .22rem .19rem;line-height:1.65;overflow-wrap:anywhere;min-width:0;max-width:100%;border-width:2px}.unit small{font-weight:750;line-height:1.3;margin-bottom:.13rem}.grammar li{margin:.26rem 0}
+#seekFallback{line-height:1.35}#seekFallback a{display:inline-block;color:var(--green);text-decoration:underline;text-underline-offset:.16em;white-space:nowrap}.lesson-nav{display:flex;justify-content:center;gap:.65rem;align-items:center;flex-wrap:wrap;margin:.05rem 0 .16rem}.lesson-nav a{color:var(--green);font-size:.76rem;font-weight:650;text-underline-offset:.16em}.lesson-nav p{margin:0}.lesson-nav a:focus-visible{outline:2px solid var(--green);outline-offset:2px}</style><meta name="didi-player-compatibility" content="original-v3-bridge-v1"></head><body><main><header><div class="lesson-nav"><a href="/daily-korean/" aria-label="返回首页：全部期数">← 返回首页</a><p class="eyebrow">DIDI 的播客 · 第 {{NUMBER}} 期 · {{DURATION}}</p></div><h1 lang="ko">{{TITLE_KO}}</h1><p>{{TITLE_ZH}}</p></header>
+<section class="player" aria-label="B 站原片">
+<iframe class="frame" id="biliFrame" data-player-src="{{PLAYER_URL}}" title="DIDI {{NUMBER}} B 站原片" allow="autoplay https://player.bilibili.com https://www.bilibili.com; fullscreen https://player.bilibili.com https://www.bilibili.com; picture-in-picture https://player.bilibili.com https://www.bilibili.com" allowfullscreen></iframe>
+<div class="toolbar"><div class="modes" id="playModes" role="group" aria-label="播放模式"><button type="button" id="sequence" aria-pressed="true">顺序播放</button><button type="button" id="loop" aria-pressed="false">单句播放</button></div><a href="{{ORIGINAL_BILI_URL}}" target="_blank" rel="noopener noreferrer">在 B 站打开原片</a><button type="button" id="notesOnly" class="back" aria-pressed="false">只看字幕</button></div><p id="notesHint" class="hint" hidden>原片在 B 站播放。这里可以继续看解析；点时间戳会打开原页，手机端若没有自动定位，可按显示的时间拖进度条。</p>
+<p id="loopHint" class="hint" aria-live="polite" hidden></p><p class="hint" id="seekFallback" hidden><span id="seekFallbackText"></span> <a id="seekFallbackLink" target="_blank" rel="noopener noreferrer">从这一句打开 B 站</a></p></section>
+<section class="lyrics" aria-labelledby="titleLyrics"><div class="lyricHead"><h2 id="titleLyrics">中韩双语字幕</h2><a class="creator" href="{{AUTHOR_URL}}" target="_blank" rel="noopener noreferrer">{{AUTHOR_LABEL}}</a><button type="button" id="back" class="back" hidden>回到当前句</button></div>
+<div class="lyricView" id="lyricView" tabindex="0" aria-label="可滚动的逐句字幕"><div class="spacer" aria-hidden="true"></div><div id="sentences"></div><div class="spacer" aria-hidden="true"></div></div></section>
+<meta name="lesson-revision" content="shared-didi-player-v1"><noscript>启用 JavaScript 后可查看逐句字幕。</noscript></main><script src="{{DATA_URL}}"></script><script>
+const payload=globalThis.dailyKoreanLesson;
+
+const g=id=>document.getElementById(id),f=g("biliFrame"),view=g("lyricView"),host=g("sentences");
+const create=(t,s,cl)=>{const e=document.createElement(t);if(s)e.textContent=s;if(cl)e.className=cl;return e;};
+const provider=new URL(f.dataset.playerSrc);
+if(new URLSearchParams(location.search).get("player")==="mobile"){
+  provider.hostname="www.bilibili.com";
+  provider.pathname="/blackboard/webplayer/mbplayer.html";
+}
+const format=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+String(Math.floor(t%60)).padStart(2,"0")+(t%1?"."+String(Math.floor((t%1)*10+.001)):"");
+const hint=x=>{g("loopHint").hidden=!x;g("loopHint").textContent=x||"";};
+const fallback=g("seekFallback"),fallbackLink=g("seekFallbackLink");
+let wanted=null, seekTimer=0;
+function cancelSeek(){clearTimeout(seekTimer);seekTimer=0;wanted=null;}
+function showFallback(t,text){if(!Number.isFinite(t)||notes)return;g("seekFallbackText").textContent=text;fallbackLink.href=originalBili(t).href;fallback.hidden=false;}
+const op=(name,data={})=>window.postMessage({source:"daily-korean-bili-request",op:name,...data},location.origin);
+const cues=[], words=payload.sentences;
+let chosen=-1, open=-1, active=-1, mode="sequence", connected=false, following=true, heart=0, addonVersion=0, notes=false;
+function applyNotes(next){
+  if(notes&&!next){next=false;}
+  cancelSeek();fallback.hidden=true;notes=next;g("notesOnly").setAttribute("aria-pressed",String(notes));g("notesOnly").textContent=notes?"显示嵌入播放器":"只看字幕";
+  g("notesHint").hidden=!notes;g("playModes").hidden=notes;f.hidden=notes;
+  if(notes){
+    if(connected)op("clear");
+    f.removeAttribute("src");connected=false;heart=0;active=-1;hint("");
+  }else f.src=provider.href;
+  setMode("sequence");update();
+}
+g("notesOnly").addEventListener("click",()=>applyNotes(!notes));
+function originalBili(t){
+  const u=new URL("{{ORIGINAL_BILI_JS}}");
+  if(t>0)u.searchParams.set("t",String(Math.floor(t)));
+  return u;
+}
+function watchOnBili(t){window.open(originalBili(t).href,"_blank","noopener,noreferrer");}
+const control=()=>connected||heart>Date.now();
+const cueEnd=i=>{const s=words[i],next=words[i+1];return s?(s.gapAfter?s.end:(next?.start??s.end)):null;};
+const playingIndex=t=>{
+  let lo=0,hi=words.length;
+  while(lo<hi){const m=(lo+hi)>>1;if(words[m].start<=t)lo=m+1;else hi=m;}
+  const i=lo-1,s=words[i],next=words[i+1];
+  return s&&t<(cueEnd(i)??s.start+.05)?i:-1;
+};
+const center=(i,instant=false)=>{
+  const bar=cues[i]?.bar;if(!bar)return;
+  const y=bar.getBoundingClientRect().top-view.getBoundingClientRect().top+view.scrollTop+(bar.offsetHeight-view.clientHeight)/2;
+  view.scrollTo({top:Math.max(0,y),behavior:instant||matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+};
+function update(){
+  for(const [i,c] of cues.entries()){
+    c.bar.classList.toggle("is-selected",i===chosen&&!control());
+    c.bar.classList.toggle("is-playing",i===active);
+    if(i===active)c.bar.setAttribute("aria-current","true");else c.bar.removeAttribute("aria-current");
+  }
+  g("back").hidden=following||(active<0&&chosen<0);
+}
+function renderTime(t){
+  if(!Number.isFinite(t)||t<0||t>{{TIME_CAP}})return;
+  const i=playingIndex(t);
+  if(i===active)return;
+  active=i;update();if(following&&i>=0)center(i);
+}
+function noAuto(){if(active<0&&chosen<0)return;following=false;update();}
+view.addEventListener("wheel",noAuto,{passive:true});view.addEventListener("touchmove",noAuto,{passive:true});
+view.addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","PageUp","PageDown","Home","End"].includes(e.key))noAuto();});
+view.addEventListener("pointerdown",e=>{if(e.target===view&&e.clientX>view.getBoundingClientRect().right-20)noAuto();});
+g("back").addEventListener("click",()=>{following=true;center(active>=0?active:chosen);update();});
+function startEmbed(t){const u=new URL(provider);u.searchParams.set("t",String(Math.round(t*10)/10));u.searchParams.set("autoplay","1");f.src=u.href;showFallback(t,"如果画面暂停，请点视频内的 ▶。");}
+function playCue(i){
+  const s=words[i], next=words[i+1];if(!s)return;
+  cancelSeek();fallback.hidden=true;chosen=i;following=true;
+  if(notes){update();center(i);watchOnBili(s.start);return;}
+  if(connected){
+    wanted={i,start:s.start};
+    const end=cueEnd(i);
+    if(mode==="loop"&&Number.isFinite(end)&&end>s.start)op("loop",{start:s.start,end});
+    else op("seek",{start:s.start});
+    seekTimer=setTimeout(()=>{
+      if(!wanted||wanted.i!==i||notes)return;
+      cancelSeek();op("probe");
+      showFallback(s.start,"跳转尚未确认，已保留原来的播放器。如果画面暂停，请点视频内的 ▶。");
+    },3300);
+  }else startEmbed(s.start);
+  if(!connected)active=-1;
+  update();center(i);
+}
+function setMode(next){
+  if(next==="loop"&&!connected){hint("需要桌面播放助手才能读到 B 站的播放进度并自动循环。当前可以用时间戳重播。");return;}
+  mode=next;g("sequence").setAttribute("aria-pressed",String(mode==="sequence"));g("loop").setAttribute("aria-pressed",String(mode==="loop"));
+  if(mode==="sequence"){if(connected)op("clear");hint("");}
+  else if(chosen!==-1||active!==-1)playCue(chosen!==-1?chosen:active);
+}
+g("sequence").addEventListener("click",()=>setMode("sequence"));g("loop").addEventListener("click",()=>setMode("loop"));
+function disclosure(i){
+  open=open===i?-1:i;
+  for(const [k,c] of cues.entries()){const yes=k===open;c.toggle.setAttribute("aria-expanded",String(yes));c.panel.hidden=!yes;}
+  if(following&&active>=0)center(active,true);
+}
+window.addEventListener("message",e=>{
+  if(notes||e.source!==window||e.origin!==location.origin||e.data?.source!=="daily-korean-bili-extension")return;
+  if(e.data.op==="ready"){connected=true;addonVersion=e.data.version||1;hint(addonVersion<2?"升级桌面播放助手后可自动跟随当前字幕。":"");update();}
+  if(e.data.op==="time"&&connected){
+    const t=e.data.time;if(!Number.isFinite(t))return;heart=Date.now()+3000;
+    if(wanted&&((Math.abs(t-wanted.start)<1.35)||(playingIndex(t)===wanted.i))){cancelSeek();fallback.hidden=true;hint("");}
+    renderTime(t);
+  }
+  if(e.data.op==="error"){const pending=wanted?.start;cancelSeek();connected=false;heart=0;active=-1;setMode("sequence");if(Number.isFinite(pending))showFallback(pending,"助手没有确认跳转，没有重载视频。");else hint("播放助手未连接，时间戳仍可用。");update();}
+  if(e.data.op==="blocked"){const t=wanted?.start??words[chosen]?.start;cancelSeek();hint("");showFallback(t,"手机拦住了自动播放。请点视频内的 ▶。");}
+});
+f.addEventListener("load",()=>op("probe"));
+const colors=["#216047","#7a4d21","#345680","#7a3658","#5a467b"];
+for(const [i,s] of words.entries()){
+  const row=create("article","","row"),bar=create("div","","cueBar"),stamp=create("button",format(s.start),"stamp"),toggle=create("button","","toggle");
+  stamp.type=toggle.type="button";stamp.setAttribute("aria-label","从 "+format(s.start)+" 播放第 "+(i+1)+" 句");stamp.addEventListener("click",()=>playCue(i));
+  const pair=create("span","","cueText"),ko=create("span",s.ko,"cueKo"),zh=create("span",s.zh,"cueZh");
+  ko.lang=s.lang==="en"?"en":"ko";zh.lang="zh-CN";pair.append(ko,zh);if(s.captionNote)pair.append(create("small",s.captionNote,"cueLabel"));
+  const arrow=create("span","","arrow");arrow.setAttribute("aria-hidden","true");toggle.append(pair,arrow);
+  toggle.setAttribute("aria-controls","analysis-"+i);toggle.setAttribute("aria-expanded","false");toggle.addEventListener("click",()=>disclosure(i));
+  bar.append(stamp,toggle);row.append(bar);
+  const panel=create("div","","cueDetail");panel.id="analysis-"+i;panel.hidden=true;
+  panel.append(create("h3","句子成分与词义","detailLabel"));
+  const d=create("div","","parts");d.setAttribute("aria-label","按原句顺序标注的词义和句子成分");
+  for(const [j,unit] of s.groups.entries()){const u=create("span","","unit");u.style.color=colors[j%colors.length];const small=create("small",unit[0]);u.append(small);for(const [k,w] of unit[1].entries()){if(k)u.append(" ");const token=create("span",w[0]);token.lang=s.lang==="en"?"en":"ko";u.append(token,"（"+w[1]+(w[2]?"；原形 "+w[2]:"")+"）");}d.append(u);}
+  panel.append(d,create("h3","语法结构","detailLabel"));const list=create("ul","","grammar");for(const x of s.grammar)list.append(create("li",x));panel.append(list);row.append(panel);host.append(row);cues.push({bar,toggle,panel});
+}
+function fitLyrics(){
+  view.style.setProperty("--spacer",Math.max(4,Math.round(view.clientHeight/2-25))+"px");
+  if(following&&(active>=0||chosen>=0))center(active>=0?active:chosen,true);
+}
+if(window.ResizeObserver)new ResizeObserver(fitLyrics).observe(view);
+else window.addEventListener("resize",fitLyrics);
+applyNotes(new URLSearchParams(location.search).get("view")==="notes");fitLyrics();if(!notes)op("probe");
+</script></body></html>
