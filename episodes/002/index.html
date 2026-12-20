@@ -46,13 +46,13 @@ header,.player,.lyrics{margin:0}
 .parts .unit[data-role="independent"]{--role:#52536f}
 .parts .unit[data-role="topic"]{--role:#786126}
 .parts .unit.is-clause{border:1px dashed #9875a7;background:#f9f4fa;padding:.28rem .35rem;border-radius:.5rem}
-.parts .unit.is-clause>.unit-role{color:#6c477a}
+.parts .unit.is-clause[data-role="neutral"]>.unit-role{color:#6c477a}
 .parts .unit.is-clause[data-role="clause"]{--role:#6c477a}
 .unit .unit-role{color:inherit;font-size:.71rem;line-height:1.3;letter-spacing:.02em;font-weight:750;text-align:center;margin:0;overflow-wrap:anywhere}
 .unit-words{display:flex;gap:.25rem;align-items:flex-start;justify-content:safe center;flex-wrap:wrap;min-width:0}
 .unit-token{font:inherit;color:inherit;border:0;background:transparent;border-radius:.36rem;padding:.2rem .27rem .25rem;display:grid;gap:.22rem;justify-items:center;text-align:center;min-width:0;max-width:100%;overflow-wrap:anywhere}
 .unit-token:hover,.unit-token[aria-expanded="true"]{background:color-mix(in srgb,currentColor 9%,transparent)}
-.unit-ko{font-weight:720;line-height:1.35;font-size:clamp(1.02rem,2.2vw,1.36rem);text-decoration:underline;text-decoration-color:currentColor;text-decoration-color:color-mix(in srgb,currentColor 58%,transparent);text-underline-offset:.19em;text-decoration-thickness:.06em}
+.unit-ko{font-weight:720;line-height:1.35;font-size:1rem;text-decoration:underline;text-decoration-color:currentColor;text-decoration-color:color-mix(in srgb,currentColor 58%,transparent);text-underline-offset:.19em;text-decoration-thickness:.06em}
 .unit-gloss{font-size:.74rem;line-height:1.38;font-weight:470}
 .unit .parts{margin:.15rem 0 0;justify-content:center}
 .unit .unit{margin:0}
@@ -66,6 +66,11 @@ header,.player,.lyrics{margin:0}
 @media(min-width:900px){.analysis-grid{grid-template-columns:minmax(0,1fr) minmax(11.75rem,27%);align-items:start}.token-rail{padding-top:var(--token-top,0px)}}
 @media(max-width:899px){.token-rail:empty{display:none}}
 @media(max-width:650px){.parts{gap:.62rem .35rem}.parts .unit{padding-inline:.1rem}.unit-token{padding-inline:.16rem}.unit-gloss{font-size:.72rem}}
+.parts .unit[data-role="neutral"]:not(.is-clause){border-top-color:transparent;color:var(--ink)}
+.unit-scope{font-size:.67rem;letter-spacing:.015em;color:var(--soft);text-align:center}
+.syntax-method{font-size:.73rem;color:var(--soft);margin:.3rem 0 0}
+.syntax-method a{color:var(--green);text-underline-offset:.16em}
+.unit-note{font-size:.72rem;text-align:center;color:var(--soft);line-height:1.35;margin:0}
 </style><meta name="didi-player-compatibility" content="original-v3-bridge-v1"></head><body><main><header><div class="lesson-nav"><a class="lesson-back" href="/daily-korean/" aria-label="返回列表">← 返回列表</a><p class="eyebrow">DIDI 的播客 · 第 002 期 · 46:39</p></div><h1 lang="ko">디디와 태웅쌤은 친구일까?</h1><p>Didi 和泰雄老师算朋友吗？</p></header>
 <section class="player" aria-label="B 站原片">
 <iframe class="frame" id="biliFrame" data-player-src="https://player.bilibili.com/player.html?bvid=BV1AnLq6EETe&amp;cid=38597364591&amp;p=2&amp;autoplay=0&amp;danmaku=0" title="DIDI 002 B 站原片" allow="autoplay https://player.bilibili.com https://www.bilibili.com; fullscreen https://player.bilibili.com https://www.bilibili.com; picture-in-picture https://player.bilibili.com https://www.bilibili.com" allowfullscreen></iframe>
@@ -73,7 +78,7 @@ header,.player,.lyrics{margin:0}
 <p id="loopHint" class="hint" aria-live="polite" hidden></p><p class="hint" id="seekFallback" hidden><span id="seekFallbackText"></span> <a id="seekFallbackLink" target="_blank" rel="noopener noreferrer">从这一句打开 B 站</a></p></section>
 <section class="lyrics" aria-labelledby="titleLyrics"><div class="lyricHead"><h2 id="titleLyrics">中韩双语字幕</h2><a class="creator" href="https://www.youtube.com/watch?v=bwaHMZ4mVTE" target="_blank" rel="noopener noreferrer">Didi 与泰雄 · 作者原片</a><button type="button" id="back" class="back" hidden>回到当前句</button></div>
 <div class="lyricView" id="lyricView" tabindex="0" aria-label="可滚动的逐句字幕"><div class="spacer" aria-hidden="true"></div><div id="sentences"></div><div class="spacer" aria-hidden="true"></div></div></section>
-<meta name="lesson-revision" content="shared-didi-player-v2"><meta name="grammar-layout" content="same-color-v1"><noscript>启用 JavaScript 后可查看逐句字幕。</noscript></main><script src="/daily-korean/episodes/002/cues.js"></script><script>
+<meta name="lesson-revision" content="shared-didi-player-v2"><meta name="grammar-layout" content="school-syntax-v2"><noscript>启用 JavaScript 后可查看逐句字幕。</noscript></main><script src="/daily-korean/episodes/002/cues.js"></script><script src="/daily-korean/episodes/school-syntax.js?v=2"></script><script>
 const payload=globalThis.dailyKoreanLesson;
 
 const g=id=>document.getElementById(id),f=g("biliFrame"),view=g("lyricView"),host=g("sentences");
@@ -231,36 +236,51 @@ function showWordCard(button,rail,word,label,pin=false,focus=false){
   wordActive={button,rail};wordPinned=pin;button.setAttribute("aria-expanded","true");
   alignWordCard();if(focus)close.focus({preventScroll:true});
 }
-function groupRole(label,isClause){
-  if(label.includes("混合")||label==="主谓"||label==="宾谓")return "neutral";
-  const roles=[
-    ["subject",/主语/],["predicate",/谓语/],["object",/宾语/],["complement",/补语/],
-    ["modifier",/定语/],["adverb",/状语/],["independent",/独立|问候|称呼|呼语|感叹词/]
-  ].filter(([,pattern])=>pattern.test(label));
-  if(isClause)return "clause";
-  if(roles.length)return roles.length===1?roles[0][0]:"neutral";
-  if(/^(?:话题|对比话题|对照话题)$/.test(label))return "topic";
-  if(/^(?:时间|时点|地点|方式|程度)$/.test(label))return "adverb";
-  return "neutral";
+const schoolRoles=Object.freeze({subject:"主语",predicate:"谓语",object:"宾语",complement:"补语",modifier:"定语",adverb:"状语",independent:"独立语"});
+const roleByExact=Object.freeze({主语:"subject",谓语:"predicate",宾语:"object",补语:"complement",定语:"modifier",状语:"adverb",独立语:"independent"});
+const schoolRows=globalThis.dailyKoreanSchoolSyntax?.["002"]??{};
+function verifiedUnits(s,i){
+  const checked=schoolRows[i];
+  if(!checked||checked.ko!==s.ko||checked.start!==s.start)return null;
+  const terms=s.groups.flatMap(g=>g[1]);
+  if(checked.tokens.length!==terms.length||terms.some((w,k)=>w[0]!==checked.tokens[k]))return null;
+  let cursor=0;
+  const materialize=nodes=>nodes.map(([role,body,note,label,clause])=>{
+    const children=Array.isArray(body)?materialize(body):null;
+    const tokens=children?[]:terms.slice(cursor,cursor+=body);
+    const roleName=schoolRoles[role]??"";
+    return [label||roleName,tokens,{role,roleName,note,kind:clause?"clause":null,children}];
+  });
+  const components=materialize(checked.nodes);
+  return cursor===terms.length?components:null;
 }
-const rolesAllowed=new Set(["subject","predicate","object","complement","modifier","adverb","independent","topic","clause","neutral"]);
+function baselineUnit([label,words],lang){
+  // An old gloss-group name is not evidence of grammatical function.
+  // Preserve explicit canonical roles only, never promote topic, a connective,
+  // reasoning summary, compound name or arbitrary position into a colored role.
+  const role=lang==="ko"&&Object.hasOwn(roleByExact,label)?roleByExact[label]:"neutral";
+  return [schoolRoles[role]??"",words,{role,roleName:schoolRoles[role]??""}];
+}
 function renderUnit(unit,rail,lang){
   const [rawLabel,tokens,extra]=unit,meta=extra&&typeof extra==="object"?extra:{};
   const label=rawLabel.replace(/^[（(]\s*(.*?)\s*[）)]$/,"$1");
-  const isClause=meta.kind==="clause"||/^(?:[^：:]{0,7}(?:从句|小句)(?![与和及])|嵌入疑问|直接引语|间接引语|引语$|引述$)/.test(label);
+  const isClause=meta.kind==="clause";
   const box=create("div","","unit"),unitWords=create("div","","unit-words");
-  box.dataset.role=rolesAllowed.has(meta.role)?meta.role:groupRole(label,isClause);
+  box.dataset.role=Object.hasOwn(schoolRoles,meta.role)?meta.role:"neutral";
   box.classList.toggle("is-clause",isClause);
-  box.append(create("span",label,"unit-role"));
+  if(label){
+    const l=create("span",meta.roleName||label,meta.roleName?"unit-role":"unit-scope");box.append(l);
+    if(meta.roleName&&label!==meta.roleName)box.append(create("span",label,"unit-scope"));
+  }
   for(const w of tokens){
     const b=create("button","","unit-token"),t=create("span",w[0],"unit-ko");
     b.type="button";b.lang=lang;t.lang=lang;
     b.setAttribute("aria-expanded","false");b.setAttribute("aria-controls",rail.id);
     const meaning=create("span",w[1],"unit-gloss");meaning.lang="zh-CN";
     b.append(t,meaning);
-    b.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"&&hoverWords.matches)showWordCard(b,rail,w,label);});
+    b.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"&&hoverWords.matches)showWordCard(b,rail,w,meta.roleName||"");});
     b.addEventListener("pointerleave",laterWordClose);
-    b.addEventListener("click",e=>showWordCard(b,rail,w,label,true,e.detail===0));
+    b.addEventListener("click",e=>showWordCard(b,rail,w,meta.roleName||"",true,e.detail===0));
     unitWords.append(b);
   }
   if(unitWords.childElementCount)box.append(unitWords);
@@ -269,6 +289,7 @@ function renderUnit(unit,rail,lang){
     for(const child of meta.children)nested.append(renderUnit(child,rail,lang));
     box.append(nested);
   }
+  if(meta.note)box.append(create("p",meta.note,"unit-note"));
   return box;
 }
 function populateAnalysis(panel,s,i){
@@ -279,9 +300,14 @@ function populateAnalysis(panel,s,i){
   rail.addEventListener("pointerenter",()=>clearTimeout(wordTimer));
   rail.addEventListener("pointerleave",laterWordClose);
   d.setAttribute("aria-label","按原句顺序标注的词义和句子成分");
-  for(const unit of s.groups)d.append(renderUnit(unit,rail,s.lang==="en"?"en":"ko"));
+  const lang=s.lang==="en"?"en":"ko", parsed=verifiedUnits(s,i);
+  panel.dataset.syntaxReviewed=parsed?"true":"false";
+  for(const unit of parsed??s.groups.map(g=>baselineUnit(g,lang)))d.append(renderUnit(unit,rail,lang));
   grid.append(d,rail);
-  panel.append(grid,create("h3","语法结构","detailLabel"));
+  const method=create("p","","syntax-method");
+  const source=create("a","韩国国立国语院");source.href="https://www.korean.go.kr/front/onlineQna/onlineQnaView.do?mn_id=216&qna_seq=330078";source.target="_blank";source.rel="noopener noreferrer";
+  method.append(parsed?"成分按韩语学校语法标注。":lang==="en"?"英文引用只显示词义。":"未逐句复核；只显示原解析明确标出的标准成分。","  ",source);
+  panel.append(grid,method,create("h3","语法结构","detailLabel"));
   const list=create("ul","","grammar");for(const x of s.grammar)list.append(create("li",x));
   panel.append(list);
 }
