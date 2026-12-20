@@ -71,6 +71,20 @@
       "durationSeconds": 1868,
       "publisherId": "ruXNdsFEZMo",
       "publisherLabel": "Didi · YouTube 原片"
+    },
+    {
+      "number": 6,
+      "titleKo": "한국인이 사랑하는 꽃 시 3편",
+      "titleZh": "韩国人喜爱的三首花诗",
+      "duration": "31:42",
+      "path": "episodes/006/",
+      "bvid": "BV1AnLq6EETe",
+      "cid": "39214975284",
+      "part": 6,
+      "dataPath": "episodes/006/cues.js",
+      "durationSeconds": 1902,
+      "publisherId": "ty_qwq6Iwsw",
+      "publisherLabel": "Didi · YouTube 原片"
     }
   ]
 }
