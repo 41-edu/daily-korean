@@ -43,6 +43,20 @@
       "path": "episodes/003/",
       "dataPath": "episodes/003/cues.js",
       "publisherLabel": "Didi · 作者原片"
+    },
+    {
+      "number": 4,
+      "bvid": "BV1AnLq6EETe",
+      "cid": 39034160125,
+      "part": 4,
+      "durationSeconds": 4157,
+      "duration": "01:09:17",
+      "titleKo": "해외여행",
+      "titleZh": "聊聊海外旅行",
+      "publisherId": "t0MY3-WZ8sw",
+      "path": "episodes/004/",
+      "dataPath": "episodes/004/cues.js",
+      "publisherLabel": "Didi · 作者原片"
     }
   ]
 }
