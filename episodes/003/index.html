@@ -96,7 +96,7 @@ button.layer-mark:hover{background:color-mix(in srgb,currentColor 10%,transparen
 <p id="loopHint" class="hint" aria-live="polite" hidden></p><p class="hint" id="seekFallback" hidden><span id="seekFallbackText"></span> <a id="seekFallbackLink" target="_blank" rel="noopener noreferrer">从这一句打开 B 站</a></p></section>
 <section class="lyrics" aria-labelledby="titleLyrics"><div class="lyricHead"><h2 id="titleLyrics">中韩双语字幕</h2><a class="creator" href="https://www.youtube.com/watch?v=Iv413LppJWM" target="_blank" rel="noopener noreferrer">Didi · 作者原片</a><button type="button" id="back" class="back" hidden>回到当前句</button></div>
 <div class="lyricView" id="lyricView" tabindex="0" aria-label="可滚动的逐句字幕"><div class="spacer" aria-hidden="true"></div><div id="sentences"></div><div class="spacer" aria-hidden="true"></div></div></section>
-<meta name="lesson-revision" content="shared-didi-player-v2"><meta name="grammar-layout" content="flat-syntax-v3"><noscript>启用 JavaScript 后可查看逐句字幕。</noscript></main><script src="/daily-korean/episodes/003/cues.js"></script><script src="/daily-korean/episodes/school-syntax.js?v=3"></script><script>
+<meta name="lesson-revision" content="shared-didi-player-v2"><meta name="grammar-layout" content="flat-syntax-v3"><meta name="gloss-layout" content="short-meaning-v1"><noscript>启用 JavaScript 后可查看逐句字幕。</noscript></main><script src="/daily-korean/episodes/003/cues.js"></script><script src="/daily-korean/episodes/school-syntax.js?v=3"></script><script>
 const payload=globalThis.dailyKoreanLesson;
 
 const g=id=>document.getElementById(id),f=g("biliFrame"),view=g("lyricView"),host=g("sentences");
@@ -280,6 +280,30 @@ function baselineUnit([label,words],lang){
   const role=lang==="ko"&&Object.hasOwn(roleByExact,label)?roleByExact[label]:"neutral";
   return [schoolRoles[role]??"",words,{role,roleName:schoolRoles[role]??""}];
 }
+function inlineMeaning(word){
+  const original=String(word[1]??"").trim();
+  const preferred=word[3]?.shortGloss;
+  if(typeof preferred==="string"&&preferred.trim())return preferred.trim();
+  // A concise reading aid, not destructive editing of the source glossary.
+  // Keep the whole original in the clickable word card.
+  const editorial=/^(?:[-–−][가-힣ㄱ-ㅎㅏ-ㅣ]|(?:[가-힣ㄱ-ㅎㅏ-ㅣ]+(?:[＋+／/=＝][가-힣ㄱ-ㅎㅏ-ㅣ]+)?\s*)?(?:常?表(?:示|强调|对照|愿望|推测|受益|原因|意向|过去)|标(?:记|志|为|出|到|当)|作(?:话题|主语|宾语|补语|定语|状语|谓语)|修饰|省(?:略|去)|口语|原文|原形|规范为|尊称|敬称|敬语|引述|引用|直接引语|间接引语|强调|承接|连接|续接|尊听|尊留言|接前|指留言|指听众|附着|放在句|连同另一|跟在|同音|语气|用于|充当|相当于)|(?:话还没|后续还有|接着说|接着补述|接着说明|先说明|话接下去|这整个疑问|交的对象|降低判断|不强调次数|根据上下文|按上下文|说话人在找词|开玩笑的安抚声))/u;
+  const aside=/尊敬|尊称|敬称|敬语|引语|引述|补充说明|口语|语气|时态|(?:助词|词性|原形|原文|句尾|句式|词尾|搭配|省略|缩略|简称|连音|音变)|^话还没|^说话人在/u;
+  let brief=original.replace(/^[（(]([^()（）]{1,12})[）)]\s*(?=\S)/u,"");
+  brief=brief.replace(/[（(]([^()（）]*)[）)]/gu,(raw,inside,offset,whole)=>{
+    if(offset===0&&whole.length===raw.length)return aside.test(inside)?"":inside.trim();
+    return aside.test(inside)?"":raw;
+  });
+  // First semicolon separates commentary or a second gloss; use the first meaning.
+  // Commas and full stops are kept when they belong to the translation itself.
+  brief=brief.split(/[；;]/u,1)[0];
+  const separators=[...brief.matchAll(/[，,。]/gu)];
+  for(const hit of separators){
+    if(editorial.test(brief.slice(hit.index+1).trimStart())){brief=brief.slice(0,hit.index);break;}
+  }
+  brief=brief.trim().replace(/^[，,；;]+|[，,；;。]+$/gu,"");
+  if(/^(?:(?:直接|间接)?(?:引语|引用)(?:标志|标记)|(?:主格|宾格|补助|话题|连接)助词|(?:过去|将来)时制标记)$/u.test(brief))return "";
+  return brief;
+}
 function layerPanel(panel,s,i){
   const heading=create("div","","syntax-head"),title=create("h3","句子成分与词义","detailLabel"),back=create("button","← 上一层","syntax-back");
   back.type="button";back.hidden=true;heading.append(title,back);panel.append(heading);
@@ -295,7 +319,7 @@ function layerPanel(panel,s,i){
     const from=cells.length;
     const children=Array.isArray(meta.children)?createTree(meta.children):null;
     for(const w of tokens){
-      const b=create("button","","unit-token"),t=create("span",w[0],"unit-ko"),meaning=create("span",w[1],"unit-gloss");
+      const b=create("button","","unit-token"),t=create("span",w[0],"unit-ko"),meaning=create("span",inlineMeaning(w),"unit-gloss");
       b.type="button";b.lang=lang;t.lang=lang;meaning.lang="zh-CN";
       b.setAttribute("aria-expanded","false");b.setAttribute("aria-controls",rail.id);
       b.append(t,meaning);strip.append(b);
