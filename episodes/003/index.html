@@ -459,11 +459,13 @@ function layerPanel(panel,s,i){
   panel.drawSyntax=draw;
   if(document.fonts)document.fonts.ready.then(draw);
 }
+// Only content labels are shown. Timing review notes are not part of the subtitle UI.
+const captionLabels=new Set(["听众留言 · 英语原文","英语示范","英语示范与韩语例句","画面转场"]);
 for(const [i,s] of words.entries()){
   const row=create("article","","row"),bar=create("div","","cueBar"),stamp=create("button",format(s.start),"stamp"),toggle=create("button","","toggle");
   stamp.type=toggle.type="button";stamp.setAttribute("aria-label","从 "+format(s.start)+" 播放第 "+(i+1)+" 句");stamp.addEventListener("click",()=>playCue(i));
   const pair=create("span","","cueText"),ko=create("span",s.ko,"cueKo"),zh=create("span",s.zh,"cueZh");
-  ko.lang=s.lang==="en"?"en":"ko";zh.lang="zh-CN";pair.append(ko,zh);if(s.captionNote)pair.append(create("small",s.captionNote,"cueLabel"));
+  ko.lang=s.lang==="en"?"en":"ko";zh.lang="zh-CN";pair.append(ko,zh);if(captionLabels.has(s.captionNote))pair.append(create("small",s.captionNote,"cueLabel"));
   const arrow=create("span","","arrow");arrow.setAttribute("aria-hidden","true");toggle.append(pair,arrow);
   toggle.setAttribute("aria-controls","analysis-"+i);toggle.setAttribute("aria-expanded","false");toggle.addEventListener("click",()=>disclosure(i));
   bar.append(stamp,toggle);row.append(bar);
