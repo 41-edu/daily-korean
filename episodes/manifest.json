@@ -57,6 +57,20 @@
       "path": "episodes/004/",
       "dataPath": "episodes/004/cues.js",
       "publisherLabel": "Didi · 作者原片"
+    },
+    {
+      "number": 5,
+      "titleKo": "캐나다에서 온 라이언님의 한국 워홀 후기",
+      "titleZh": "加拿大来宾 Ryan 聊韩国打工度假",
+      "duration": "31:08",
+      "path": "episodes/005/",
+      "bvid": "BV1AnLq6EETe",
+      "cid": "39034488850",
+      "part": 5,
+      "dataPath": "episodes/005/cues.js",
+      "durationSeconds": 1868,
+      "publisherId": "ruXNdsFEZMo",
+      "publisherLabel": "Didi · YouTube 原片"
     }
   ]
 }
