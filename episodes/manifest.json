@@ -99,6 +99,20 @@
       "durationSeconds": 1416,
       "publisherId": "mNkRlVXDIg0",
       "publisherLabel": "Didi · YouTube 原片"
+    },
+    {
+      "number": 8,
+      "titleKo": "공항에서 뭐해요?",
+      "titleZh": "在机场做什么？",
+      "duration": "49:51",
+      "path": "episodes/008/",
+      "bvid": "BV1AnLq6EETe",
+      "cid": "39215369558",
+      "part": 8,
+      "dataPath": "episodes/008/cues.js",
+      "durationSeconds": 2991,
+      "publisherId": "5bLWnJ83nTQ",
+      "publisherLabel": "Didi · YouTube 原片"
     }
   ]
 }
