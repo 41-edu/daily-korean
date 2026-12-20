@@ -85,6 +85,20 @@
       "durationSeconds": 1902,
       "publisherId": "ty_qwq6Iwsw",
       "publisherLabel": "Didi · YouTube 原片"
+    },
+    {
+      "number": 7,
+      "titleKo": "삼성은 휴대폰 회사가 아니다",
+      "titleZh": "三星不只是手机公司",
+      "duration": "23:36",
+      "path": "episodes/007/",
+      "bvid": "BV1AnLq6EETe",
+      "cid": "39215432768",
+      "part": 7,
+      "dataPath": "episodes/007/cues.js",
+      "durationSeconds": 1416,
+      "publisherId": "mNkRlVXDIg0",
+      "publisherLabel": "Didi · YouTube 原片"
     }
   ]
 }
