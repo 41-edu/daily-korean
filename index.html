@@ -32,7 +32,7 @@ header,.player,.lyrics{margin:0}
 }
 @media(max-height:325px){main{block-size:auto;min-block-size:100dvh;grid-template-rows:auto auto minmax(105px,1fr)}.lyricView{min-height:105px}}
 .toolbar #notesOnly{font-size:.8rem;padding:.25rem .5rem;background:#e3eee6;color:#18563e}.toolbar #notesOnly[aria-pressed=true]{background:#d4e9d9}.cueText{display:flex;flex-direction:column;gap:.13rem}.cueKo,.cueZh{display:block;overflow-wrap:anywhere}.cueZh{font-size:.83em;font-weight:400;color:var(--soft);line-height:1.43}.cueBar.is-playing .cueZh{color:var(--ink)}.cueDetail{border-top:1px solid var(--rule);margin-top:.28rem}.cueLabel{display:block;color:var(--soft);font-size:.72em;font-weight:450;letter-spacing:.035em}@media(max-width:650px){.cueText{gap:.03rem}.cueZh{font-size:.85em}}.creator{color:var(--green);font-size:.76rem;text-underline-offset:.16em}.cueLabel{letter-spacing:.015em}.detailLabel{font-size:.78rem;font-weight:750;color:var(--green);margin:.5rem 0 .24rem;letter-spacing:.03em}.parts{gap:.45rem .72rem;align-items:flex-start;margin:.2rem 0 .7rem}.parts .unit{padding:.13rem .22rem .19rem;line-height:1.65;overflow-wrap:anywhere;min-width:0;max-width:100%;border-width:2px}.unit small{font-weight:750;line-height:1.3;margin-bottom:.13rem}.grammar li{margin:.26rem 0}
-#seekFallback{line-height:1.35}#seekFallback a{display:inline-block;color:var(--green);text-decoration:underline;text-underline-offset:.16em;white-space:nowrap}.didi-nav{display:flex;justify-content:center;align-items:center;gap:.65rem;color:var(--soft);font-size:.75rem;margin:.18rem 0 0}.didi-nav a{color:var(--green);text-decoration:underline;text-underline-offset:.18em}.didi-nav a:focus-visible{outline:2px solid var(--green)}</style><meta name="didi-public-home" content="episode-002-archive-v1"></head><body><main><header><p class="eyebrow">DIDI 的播客 · 第 002 期 · 46:39</p><h1 lang="ko">디디와 태웅쌤은 친구일까?</h1><p>Didi 和泰雄老师算朋友吗？</p><nav class="didi-nav" aria-label="课程导航"><span>最新一期 · 002</span><a href="/daily-korean/archive/">全部课程（2）</a></nav></header>
+#seekFallback{line-height:1.35}#seekFallback a{display:inline-block;color:var(--green);text-decoration:underline;text-underline-offset:.16em;white-space:nowrap}.didi-nav{display:flex;justify-content:center;align-items:center;gap:.65rem;color:var(--soft);font-size:.75rem;margin:.18rem 0 0}.didi-nav a{color:var(--green);text-decoration:underline;text-underline-offset:.18em}.didi-nav a:focus-visible{outline:2px solid var(--green)}</style><meta name="didi-public-home" content="episode-002-archive-v1"><meta name="didi-player-compatibility" content="original-v3-bridge-v1"></head><body><main><header><p class="eyebrow">DIDI 的播客 · 第 002 期 · 46:39</p><h1 lang="ko">디디와 태웅쌤은 친구일까?</h1><p>Didi 和泰雄老师算朋友吗？</p><nav class="didi-nav" aria-label="课程导航"><span>最新一期 · 002</span><a href="/daily-korean/archive/">全部课程（2）</a></nav></header>
 <section class="player" aria-label="B 站原片">
 <iframe class="frame" id="biliFrame" data-player-src="https://player.bilibili.com/player.html?bvid=BV1AnLq6EETe&amp;cid=38597364591&amp;p=2&amp;autoplay=0&amp;danmaku=0" title="DIDI 002 B 站原片" allow="autoplay https://player.bilibili.com https://www.bilibili.com; fullscreen https://player.bilibili.com https://www.bilibili.com; picture-in-picture https://player.bilibili.com https://www.bilibili.com" allowfullscreen></iframe>
 <div class="toolbar"><div class="modes" id="playModes" role="group" aria-label="播放模式"><button type="button" id="sequence" aria-pressed="true">顺序播放</button><button type="button" id="loop" aria-pressed="false">单句播放</button></div><a href="https://www.bilibili.com/video/BV1AnLq6EETe/?p=2" target="_blank" rel="noopener noreferrer">在 B 站打开原片</a><button type="button" id="notesOnly" class="back" aria-pressed="false">只看字幕</button></div><p id="notesHint" class="hint" hidden>原片在 B 站播放。这里可以继续看解析；点时间戳会打开原页，手机端若没有自动定位，可按显示的时间拖进度条。</p>
@@ -120,8 +120,9 @@ function playCue(i){
     else op("seek",{start:s.start});
     seekTimer=setTimeout(()=>{
       if(!wanted||wanted.i!==i||notes)return;
-      cancelSeek();connected=false;heart=0;active=-1;setMode("sequence");startEmbed(s.start);update();
-    },1900);
+      cancelSeek();op("probe");
+      showFallback(s.start,"跳转尚未确认，已保留原来的播放器。如果画面暂停，请点视频内的 ▶。");
+    },3300);
   }else startEmbed(s.start);
   if(!connected)active=-1;
   update();center(i);
@@ -146,7 +147,7 @@ window.addEventListener("message",e=>{
     if(wanted&&((Math.abs(t-wanted.start)<1.35)||(playingIndex(t)===wanted.i))){cancelSeek();fallback.hidden=true;hint("");}
     renderTime(t);
   }
-  if(e.data.op==="error"){const pending=wanted?.start;cancelSeek();connected=false;heart=0;active=-1;setMode("sequence");if(Number.isFinite(pending))startEmbed(pending);else hint("播放助手未连接，时间戳仍可用。");update();}
+  if(e.data.op==="error"){const pending=wanted?.start;cancelSeek();connected=false;heart=0;active=-1;setMode("sequence");if(Number.isFinite(pending))showFallback(pending,"助手没有确认跳转，没有重载视频。");else hint("播放助手未连接，时间戳仍可用。");update();}
   if(e.data.op==="blocked"){const t=wanted?.start??words[chosen]?.start;cancelSeek();hint("");showFallback(t,"手机拦住了自动播放。请点视频内的 ▶。");}
 });
 f.addEventListener("load",()=>op("probe"));
