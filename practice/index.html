@@ -89,6 +89,48 @@ button.layer-mark:hover{background:color-mix(in srgb,currentColor 10%,transparen
 .syntax-back{font:inherit;font-size:.77rem;border:0;color:var(--green);background:transparent;padding:.16rem .3rem}
 .syntax-note{font-size:.76rem;color:var(--soft);margin:.12rem 0 .1rem}
 @media(max-width:650px){.syntax-strip{column-gap:.22rem}.syntax-strip .unit-token{padding-inline:.17rem;min-width:2.52rem}.layer-mark{font-size:.66rem}}
+/* Place the reading area first in the screen budget. */
+main{width:min(1540px,calc(100% - 1.6rem));max-width:1540px}
+main>header{min-width:0}
+main>header h1{font-size:clamp(1.18rem,2.1vw,1.95rem)}
+main>header>p:last-child{font-size:.88rem;margin:.13rem 0 0}
+@media(min-width:920px) and (min-height:440px){
+  main{grid-template: "title title" auto "watch read" minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);gap:clamp(.55rem,1.1vw,1.1rem)}
+  main>header{grid-area:title}
+  main>.player{grid-area:watch;align-self:center;justify-self:stretch;min-width:0}
+  main>.lyrics{grid-area:read;align-self:stretch;min-width:0}
+  main>.player>.frame{max-width:min(100%,calc(min(56dvh,570px) * 16 / 9));max-height:min(56dvh,570px)}
+  main.notes-layout{grid-template:"title" auto "watch" auto "read" minmax(0,1fr)/minmax(0,1fr);width:min(980px,calc(100% - 1.6rem))}
+  main.notes-layout>.player{padding:.28rem .52rem}
+  main.notes-layout>.player .toolbar{margin:0}
+  main.notes-layout>.player #notesHint{margin-top:.16rem}
+}
+@media(max-width:919px){
+  main{width:min(800px,calc(100% - .75rem))}
+  main>.player>.frame{--compact-player-h:clamp(90px,23dvh,240px);max-width:min(100%,calc(var(--compact-player-h) * 16 / 9));max-height:var(--compact-player-h)}
+}
+@media(max-width:650px){
+  main{gap:.38rem}
+  main>header>.lesson-nav{gap:.39rem;margin:0 0 .06rem}
+  main>header .lesson-back{min-height:1.5rem;padding:.09rem .4rem;font-size:.74rem}
+  main>header .eyebrow{font-size:.69rem;letter-spacing:.04em}
+  main>header>p:last-child{font-size:.8rem;margin:.08rem 0 0}
+  main>.player{padding:.26rem .32rem}
+  main>.player>.frame{--compact-player-h:clamp(85px,20dvh,178px)}
+  main>.player .toolbar{margin:.23rem 0 0;gap:.2rem .34rem}
+  main>.player .toolbar a{margin-left:0;font-size:.73rem}
+  main>.player .toolbar button{font-size:.76rem;padding:.19rem .44rem}
+  main>.player .toolbar #notesOnly{font-size:.74rem;padding:.19rem .42rem}
+  .lyricHead{padding:.05rem .22rem .24rem}
+}
+@media(orientation:landscape) and (max-height:439px){
+  main>.player>.frame{--compact-player-h:clamp(62px,24dvh,106px);max-width:min(100%,calc(var(--compact-player-h) * 16 / 9));max-height:var(--compact-player-h)}
+}
+@container(max-width:650px){
+  .cueDetail{margin-left:clamp(.28rem,4cqw,1.5rem);padding-right:.33rem}
+  .analysis-grid{grid-template-columns:minmax(0,1fr)}
+  .token-rail{padding-top:0}.token-rail:empty{display:none}
+}
 </style><meta name="didi-player-compatibility" content="original-v3-bridge-v1"></head><body><main><header><div class="lesson-nav"><a class="lesson-back" href="/daily-korean/" aria-label="返回列表">← 返回列表</a><p class="eyebrow">DIDI 的播客 · 第 001 期 · 25:42</p></div><h1 lang="ko">한국어 초급자인데 이 팟캐스트 봐도 될까요?</h1><p>如果是韩语初学者，也能用这个播客吗？</p></header>
 <section class="player" aria-label="B 站原片">
 <iframe class="frame" id="biliFrame" data-player-src="https://player.bilibili.com/player.html?bvid=BV1AnLq6EETe&amp;cid=41886027021&amp;p=1&amp;autoplay=0&amp;danmaku=0" title="DIDI 001 B 站原片" allow="autoplay https://player.bilibili.com https://www.bilibili.com; fullscreen https://player.bilibili.com https://www.bilibili.com; picture-in-picture https://player.bilibili.com https://www.bilibili.com" allowfullscreen></iframe>
@@ -96,7 +138,7 @@ button.layer-mark:hover{background:color-mix(in srgb,currentColor 10%,transparen
 <p id="loopHint" class="hint" aria-live="polite" hidden></p><p class="hint" id="seekFallback" hidden><span id="seekFallbackText"></span> <a id="seekFallbackLink" target="_blank" rel="noopener noreferrer">从这一句打开 B 站</a></p></section>
 <section class="lyrics" aria-labelledby="titleLyrics"><div class="lyricHead"><h2 id="titleLyrics">中韩双语字幕</h2><a class="creator" href="https://www.youtube.com/watch?v=Wzxi7nSqETk" target="_blank" rel="noopener noreferrer">原作者 Didi · Ep.142</a><button type="button" id="back" class="back" hidden>回到当前句</button></div>
 <div class="lyricView" id="lyricView" tabindex="0" aria-label="可滚动的逐句字幕"><div class="spacer" aria-hidden="true"></div><div id="sentences"></div><div class="spacer" aria-hidden="true"></div></div></section>
-<meta name="lesson-revision" content="shared-didi-player-v2"><meta name="grammar-layout" content="flat-syntax-v3"><meta name="gloss-layout" content="short-meaning-v1"><noscript>启用 JavaScript 后可查看逐句字幕。</noscript></main><script src="/daily-korean/episodes/001/cues.js"></script><script src="/daily-korean/episodes/school-syntax.js?v=3"></script><script>
+<meta name="lesson-revision" content="shared-didi-player-v2"><meta name="grammar-layout" content="flat-syntax-v3"><meta name="gloss-layout" content="short-meaning-v1"><meta name="screen-layout" content="split-desktop-compact-mobile-v1"><noscript>启用 JavaScript 后可查看逐句字幕。</noscript></main><script src="/daily-korean/episodes/001/cues.js"></script><script src="/daily-korean/episodes/school-syntax.js?v=3"></script><script>
 const payload=globalThis.dailyKoreanLesson;
 
 const g=id=>document.getElementById(id),f=g("biliFrame"),view=g("lyricView"),host=g("sentences");
@@ -119,6 +161,7 @@ function applyNotes(next){
   if(notes&&!next){next=false;}
   cancelSeek();fallback.hidden=true;notes=next;g("notesOnly").setAttribute("aria-pressed",String(notes));g("notesOnly").textContent=notes?"显示嵌入播放器":"只看字幕";
   g("notesHint").hidden=!notes;g("playModes").hidden=notes;f.hidden=notes;
+  f.closest("main").classList.toggle("notes-layout",notes);
   if(notes){
     if(connected)op("clear");
     f.removeAttribute("src");connected=false;heart=0;active=-1;hint("");
@@ -190,13 +233,26 @@ function setMode(next){
   else if(chosen!==-1||active!==-1)playCue(chosen!==-1?chosen:active);
 }
 g("sequence").addEventListener("click",()=>setMode("sequence"));g("loop").addEventListener("click",()=>setMode("loop"));
+function revealExpanded(i){
+  const c=cues[i];
+  if(!c||open!==i||c.panel.hidden)return;
+  const frame=view.getBoundingClientRect(),r=c.bar.closest(".row").getBoundingClientRect();
+  const pad=8,max=frame.height-pad*2;
+  if(r.height<=max&&r.top>=frame.top+pad&&r.bottom<=frame.bottom-pad)return;
+  const fromTop=r.top-frame.top;
+  const delta=r.height>max||fromTop<pad?fromTop-pad:r.bottom-frame.bottom+pad;
+  view.scrollTo({top:Math.max(0,view.scrollTop+delta),behavior:"instant"});
+}
 function disclosure(i){
   clearWordCard();
   open=open===i?-1:i;
   if(open!==-1&&!cues[open].panel.drawSyntax)layerPanel(cues[open].panel,words[open],open);
   for(const [k,c] of cues.entries()){const yes=k===open;c.toggle.setAttribute("aria-expanded",String(yes));c.panel.hidden=!yes;}
-  if(open!==-1)cues[open].panel.drawSyntax();
-  if(following&&active>=0)center(active,true);
+  if(open!==-1){
+    cues[open].panel.drawSyntax();
+    noAuto();
+    requestAnimationFrame(()=>revealExpanded(i));
+  }else if(following&&active>=0)center(active,true);
 }
 window.addEventListener("message",e=>{
   if(notes||e.source!==window||e.origin!==location.origin||e.data?.source!=="daily-korean-bili-extension")return;
