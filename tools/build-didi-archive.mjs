@@ -7,11 +7,6 @@ const read=p=>readFileSync(resolve(root,p),"utf8");
 const write=(p,html)=>{const target=resolve(root,p);mkdirSync(dirname(target),{recursive:true});writeFileSync(target,html);};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c]);
 const label=id=>String(id).padStart(3,"0");
-const audioDuration=e=>{
- if(!e.audio)return e.duration;
- const seconds=Math.floor(e.audio.durationSec),m=Math.floor(seconds/60),ss=String(seconds%60).padStart(2,"0");
- return m>=60?String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")+":"+ss:m+":"+ss;
-};
 const manifest=JSON.parse(read("episodes/manifest.json")), template=read("tools/didi-lesson.template.html");
 if(manifest.schema!==2||!Array.isArray(manifest.episodes)||!manifest.episodes.length)throw Error("Missing episode manifest");
 const episodes=manifest.episodes.toSorted((a,b)=>a.number-b.number);
@@ -37,33 +32,17 @@ for(const e of episodes){
        (i>0&&words[i-1].start>=x.start)))
     throw Error("Invalid 001-style cue details or timing in "+n);
  total.push([tag,words.length]);
- let audio=e.audio??null;
- if(audio){
-   const u=new URL(audio.url,"https://41-edu.github.io");
-   if(typeof audio.url!=="string"||!audio.url||u.protocol!=="https:"||u.username||u.password||!(audio.url.startsWith("/")||audio.url.startsWith("https://"))||
-      !Number.isFinite(audio.durationSec)||audio.durationSec<=0)throw Error("Invalid audio metadata for "+n);
-   if(audio.map!=null){
-     let previous=-1,previousEnd=-1;
-     if(!Array.isArray(audio.map)||audio.map.length!==words.length||audio.map.some(span=>{
-        if(span===null)return false;
-        if(!Array.isArray(span)||span.length!==2)return true;
-        const [a,b]=span;
-        if(!Number.isFinite(a)||!Number.isFinite(b)||a<0||a>=b||b>audio.durationSec+.05||a<=previous||a<previousEnd-0.001)return true;
-        previous=a;previousEnd=b;return false;
-     }))throw Error("Invalid audio map for "+n);
-   }else if(words.at(-1).start>=audio.durationSec)throw Error("Short audio needs an explicit map for "+n);
-   audio={url:audio.url,durationSec:audio.durationSec,map:audio.map??null};
- }
+ const player="https://player.bilibili.com/player.html?bvid="+e.bvid+"&cid="+e.cid+"&p="+e.part+"&autoplay=0&danmaku=0";
  const orig="https://www.bilibili.com/video/"+e.bvid+"/?p="+e.part;
- const fields={NUMBER:esc(tag),DURATION:esc(audioDuration(e)),TITLE_KO:esc(e.titleKo),TITLE_ZH:esc(e.titleZh),
-   AUDIO_JSON:JSON.stringify(audio).replaceAll("<","\\u003c"),ORIGINAL_BILI_URL:esc(orig),ORIGINAL_BILI_JS:orig,
+ const fields={NUMBER:esc(tag),DURATION:esc(e.duration),TITLE_KO:esc(e.titleKo),TITLE_ZH:esc(e.titleZh),
+   PLAYER_URL:esc(player),ORIGINAL_BILI_URL:esc(orig),ORIGINAL_BILI_JS:orig,
    DATA_URL:esc(folder+e.dataPath),AUTHOR_URL:esc("https://www.youtube.com/watch?v="+e.publisherId),
-   AUTHOR_LABEL:esc(e.publisherLabel)};
+   AUTHOR_LABEL:esc(e.publisherLabel),TIME_CAP:String(e.durationSeconds+.6)};
  const compiled=template.replace(/\{\{([A-Z_]+)\}\}/g,(_,k)=>{if(!(k in fields))throw Error("Unknown template field "+k);return fields[k];});
- if(!compiled.includes("id=\"lessonAudio\"")||compiled.includes("{{")||!compiled.includes("native-audio-v1"))throw Error("Bad lesson template");
+ if(!compiled.includes("id=\"biliFrame\"")||compiled.includes("{{")||!compiled.includes("original-v3-bridge-v1"))throw Error("Bad lesson template");
  write(e.path+"index.html",compiled);
 }
-const items=episodes.map((e,i)=>'<li><a href="'+folder+e.path+'"><span class="number">'+label(e.number)+'</span><span class="names"><strong lang="ko">'+esc(e.titleKo)+'</strong><span>'+esc(e.titleZh)+'</span></span><time>'+esc(audioDuration(e))+'</time></a></li>').join("\n");
+const items=episodes.map((e,i)=>'<li><a href="'+folder+e.path+'"><span class="number">'+label(e.number)+'</span><span class="names"><strong lang="ko">'+esc(e.titleKo)+'</strong><span>'+esc(e.titleZh)+'</span></span><time>'+esc(e.duration)+'</time></a></li>').join("\n");
 const home='<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="didi-index" content="all-episodes-v3"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'"><title>每日韩语 · 全部期数</title><style>*{box-sizing:border-box}body{margin:0;background:#f3f3e9;color:#173536;font:16px/1.6 system-ui,sans-serif}main{max-width:49rem;margin:auto;padding:clamp(1rem,5vw,3rem)}h1{margin:.2rem 0 0;font-size:clamp(1.5rem,6vw,2.55rem);line-height:1.2}.sub{margin:0;color:#23644b;font-size:.77rem;font-weight:750;letter-spacing:.1em}.total{margin:.5rem 0 1.25rem;color:#536762}a{color:#23644b;text-underline-offset:.2em}a:focus-visible{outline:2px solid #23644b;outline-offset:3px}ol{list-style:none;margin:0 0 1.75rem;padding:0;display:grid;gap:.65rem}li a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.65rem;align-items:start;padding:.85rem;color:inherit;text-decoration:none;background:#fffef8;border:1px solid #ced9ce;border-radius:.7rem}li a:hover{border-color:#498468}.number{font-variant-numeric:tabular-nums;font-weight:700;color:#23644b}.names{display:grid;gap:.2rem;overflow-wrap:anywhere}.names span,time{color:#536762;font-size:.82rem}time{white-space:nowrap}</style></head><body><main><p class="sub">每日韩语 · 오늘의 한국어</p><h1>DIDI 的播客</h1><p class="total">全部期数 · 已发布 '+episodes.length+' 期</p><ol aria-label="全部期数">'+items+'</ol></main></body></html>\n';
 write("index.html",home);write("archive/index.html",home);
 console.log("Built episode index and shared-layout lessons:",JSON.stringify(total));
