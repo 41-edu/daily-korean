@@ -133,7 +133,7 @@ main>header>p:last-child{font-size:.88rem;margin:.13rem 0 0}
 </style><meta name="didi-player-compatibility" content="original-v3-bridge-v1"></head><body><main><header><div class="lesson-nav"><a class="lesson-back" href="/daily-korean/" aria-label="返回列表">← 返回列表</a><p class="eyebrow">DIDI 的播客 · 第 002 期 · 46:39</p></div><h1 lang="ko">디디와 태웅쌤은 친구일까?</h1><p>Didi 和泰雄老师算朋友吗？</p></header>
 <section class="player" aria-label="B 站原片">
 <iframe class="frame" id="biliFrame" data-player-src="https://player.bilibili.com/player.html?bvid=BV1AnLq6EETe&amp;cid=38597364591&amp;p=2&amp;autoplay=0&amp;danmaku=0" title="DIDI 002 B 站原片" allow="autoplay https://player.bilibili.com https://www.bilibili.com; fullscreen https://player.bilibili.com https://www.bilibili.com; picture-in-picture https://player.bilibili.com https://www.bilibili.com" allowfullscreen></iframe>
-<div class="toolbar"><div class="modes" id="playModes" role="group" aria-label="播放模式"><button type="button" id="sequence" aria-pressed="true">顺序播放</button><button type="button" id="loop" aria-pressed="false">单句播放</button></div><a href="https://www.bilibili.com/video/BV1AnLq6EETe/?p=2" target="_blank" rel="noopener noreferrer">在 B 站打开原片</a><button type="button" id="notesOnly" class="back" aria-pressed="false">只看字幕</button><a id="helperDownload" href="/daily-korean/downloads/Didi-Playback-Helper-v3.2.zip" download>播放助手</a></div><p id="notesHint" class="hint" hidden>原片在 B 站播放。这里可以继续看解析；点时间戳会打开原页，手机端若没有自动定位，可按显示的时间拖进度条。</p>
+<div class="toolbar"><div class="modes" id="playModes" role="group" aria-label="播放模式"><button type="button" id="sequence" aria-pressed="true">顺序播放</button><button type="button" id="loop" aria-pressed="false">单句播放</button></div><a href="https://www.bilibili.com/video/BV1AnLq6EETe/?p=2" target="_blank" rel="noopener noreferrer">在 B 站打开原片</a><button type="button" id="notesOnly" class="back" aria-pressed="false">只看字幕</button></div><p id="notesHint" class="hint" hidden>原片在 B 站播放。这里可以继续看解析；点时间戳会打开原页，手机端若没有自动定位，可按显示的时间拖进度条。</p>
 <p id="loopHint" class="hint" aria-live="polite" hidden></p><p class="hint" id="seekFallback" hidden><span id="seekFallbackText"></span> <a id="seekFallbackLink" target="_blank" rel="noopener noreferrer">从这一句打开 B 站</a></p></section>
 <section class="lyrics" aria-labelledby="titleLyrics"><div class="lyricHead"><h2 id="titleLyrics">中韩双语字幕</h2><a class="creator" href="https://www.youtube.com/watch?v=bwaHMZ4mVTE" target="_blank" rel="noopener noreferrer">Didi 与泰雄 · 作者原片</a><button type="button" id="back" class="back" hidden>回到当前句</button></div>
 <div class="lyricView" id="lyricView" tabindex="0" aria-label="可滚动的逐句字幕"><div class="spacer" aria-hidden="true"></div><div id="sentences"></div><div class="spacer" aria-hidden="true"></div></div></section>
@@ -150,20 +150,20 @@ if(new URLSearchParams(location.search).get("player")==="mobile"){
 const format=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+String(Math.floor(t%60)).padStart(2,"0")+(t%1?"."+String(Math.floor((t%1)*10+.001)):"");
 const hint=x=>{g("loopHint").hidden=!x;g("loopHint").textContent=x||"";};
 const fallback=g("seekFallback"),fallbackLink=g("seekFallbackLink");
-let wanted=null, seekTimer=0, requestSerial=0;
+let wanted=null, seekTimer=0;
 function cancelSeek(){clearTimeout(seekTimer);seekTimer=0;wanted=null;}
 function showFallback(t,text){if(!Number.isFinite(t)||notes)return;g("seekFallbackText").textContent=text;fallbackLink.href=originalBili(t).href;fallback.hidden=false;}
 const op=(name,data={})=>window.postMessage({source:"daily-korean-bili-request",op:name,...data},location.origin);
 const cues=[], words=payload.sentences;
-let chosen=-1, open=-1, active=-1, mode="sequence", connected=false, following=true, heart=0, addonVersion=0, bridgeAttached=false, notes=false;
+let chosen=-1, open=-1, active=-1, mode="sequence", connected=false, following=true, heart=0, addonVersion=0, notes=false;
 function applyNotes(next){
   if(notes&&!next){next=false;}
-  cancelSeek();fallback.hidden=true;notes=next;g("helperDownload").hidden=notes||addonVersion>=4;g("notesOnly").setAttribute("aria-pressed",String(notes));g("notesOnly").textContent=notes?"显示嵌入播放器":"只看字幕";
+  cancelSeek();fallback.hidden=true;notes=next;g("notesOnly").setAttribute("aria-pressed",String(notes));g("notesOnly").textContent=notes?"显示嵌入播放器":"只看字幕";
   g("notesHint").hidden=!notes;g("playModes").hidden=notes;f.hidden=notes;
   f.closest("main").classList.toggle("notes-layout",notes);
   if(notes){
     if(connected)op("clear");
-    f.removeAttribute("src");connected=false;bridgeAttached=false;heart=0;active=-1;hint("");
+    f.removeAttribute("src");connected=false;heart=0;active=-1;hint("");
   }else f.src=provider.href;
   setMode("sequence");update();
 }
@@ -211,24 +211,24 @@ function playCue(i){
   const s=words[i], next=words[i+1];if(!s)return;
   cancelSeek();fallback.hidden=true;chosen=i;following=true;
   if(notes){update();center(i);watchOnBili(s.start);return;}
-  if(connected||bridgeAttached){
-    wanted={i,start:s.start,id:++requestSerial};
+  if(connected){
+    wanted={i,start:s.start};
     const end=cueEnd(i);
-    if(mode==="loop"&&Number.isFinite(end)&&end>s.start)op("loop",{start:s.start,end,id:wanted.id});
-    else op("seek",{start:s.start,id:wanted.id});
+    if(mode==="loop"&&Number.isFinite(end)&&end>s.start)op("loop",{start:s.start,end});
+    else op("seek",{start:s.start});
     seekTimer=setTimeout(()=>{
       if(!wanted||wanted.i!==i||notes)return;
       cancelSeek();op("probe");
-      showFallback(s.start,"还没收到起播确认。如果视频暂停，请点播放器里的 ▶，不用再点时间戳。");
-    },addonVersion>=4?5500:3300);
+      showFallback(s.start,"跳转尚未确认，已保留原来的播放器。如果画面暂停，请点视频内的 ▶。");
+    },3300);
   }else startEmbed(s.start);
   if(!connected)active=-1;
   update();center(i);
 }
 function setMode(next){
-  if(next==="loop"&&!connected&&!bridgeAttached){hint("单句循环需要播放助手：电脑用 Chrome 或 Edge，华为手机用 Titanium。装好后刷新本页。");return;}
+  if(next==="loop"&&!connected){hint("需要桌面播放助手才能读到 B 站的播放进度并自动循环。当前可以用时间戳重播。");return;}
   mode=next;g("sequence").setAttribute("aria-pressed",String(mode==="sequence"));g("loop").setAttribute("aria-pressed",String(mode==="loop"));
-  if(mode==="sequence"){if(connected||bridgeAttached)op("clear");cancelSeek();hint("");}
+  if(mode==="sequence"){if(connected)op("clear");hint("");}
   else if(chosen!==-1||active!==-1)playCue(chosen!==-1?chosen:active);
 }
 g("sequence").addEventListener("click",()=>setMode("sequence"));g("loop").addEventListener("click",()=>setMode("loop"));
@@ -255,18 +255,14 @@ function disclosure(i){
 }
 window.addEventListener("message",e=>{
   if(notes||e.source!==window||e.origin!==location.origin||e.data?.source!=="daily-korean-bili-extension")return;
-  if(e.data.op==="attached"){bridgeAttached=true;addonVersion=e.data.version||1;g("helperDownload").hidden=addonVersion>=4;update();}
-  if(e.data.op==="ready"){connected=true;bridgeAttached=true;addonVersion=e.data.version||1;g("helperDownload").hidden=addonVersion>=4;hint(addonVersion<2?"升级播放助手后可自动跟随当前字幕。":"");update();}
-  if(e.data.op==="started"&&(e.data.id===wanted?.id||(!wanted&&e.data.id===requestSerial))){cancelSeek();fallback.hidden=true;hint("");}
+  if(e.data.op==="ready"){connected=true;addonVersion=e.data.version||1;hint(addonVersion<2?"升级桌面播放助手后可自动跟随当前字幕。":"");update();}
   if(e.data.op==="time"&&connected){
     const t=e.data.time;if(!Number.isFinite(t))return;heart=Date.now()+3000;
-    if(addonVersion<4&&wanted&&((Math.abs(t-wanted.start)<1.35)||(playingIndex(t)===wanted.i))){cancelSeek();fallback.hidden=true;hint("");}
+    if(wanted&&((Math.abs(t-wanted.start)<1.35)||(playingIndex(t)===wanted.i))){cancelSeek();fallback.hidden=true;hint("");}
     renderTime(t);
   }
-  if(["error","blocked"].includes(e.data.op)&&addonVersion>=4&&Number.isSafeInteger(e.data.id)&&e.data.id!==requestSerial)return;
-  if(e.data.op==="error"&&addonVersion>=4){const t=wanted?.start??words[chosen]?.start;cancelSeek();showFallback(t,"播放器没有开始。如果画面暂停，请点播放器里的 ▶。");return;}
   if(e.data.op==="error"){const pending=wanted?.start;cancelSeek();connected=false;heart=0;active=-1;setMode("sequence");if(Number.isFinite(pending))showFallback(pending,"助手没有确认跳转，没有重载视频。");else hint("播放助手未连接，时间戳仍可用。");update();}
-  if(e.data.op==="blocked"){const t=wanted?.start??words[chosen]?.start;cancelSeek();hint("");showFallback(t,"已定位。浏览器需要你先点一次视频里的 ▶，不用再点时间戳。");}
+  if(e.data.op==="blocked"){const t=wanted?.start??words[chosen]?.start;cancelSeek();hint("");showFallback(t,"手机拦住了自动播放。请点视频内的 ▶。");}
 });
 f.addEventListener("load",()=>op("probe"));
 const hoverWords=matchMedia("(min-width:900px) and (hover:hover) and (pointer:fine)");
