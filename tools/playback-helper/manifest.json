@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Didi 单句播放助手",
+  "version": "3.2.0",
+  "description": "保留官方 B 站嵌入，识别实际起播并按视频时钟循环。",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://41-edu.github.io/daily-korean/*"
+      ],
+      "run_at": "document_idle",
+      "js": [
+        "lesson.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://player.bilibili.com/player.html*",
+        "https://www.bilibili.com/blackboard/webplayer/mbplayer.html*"
+      ],
+      "all_frames": true,
+      "run_at": "document_start",
+      "js": [
+        "clock.js",
+        "player.js"
+      ]
+    }
+  ]
+}
