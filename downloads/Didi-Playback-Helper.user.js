@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Didi 单句播放助手 · 电脑与手机
 // @namespace    https://41-edu.github.io/daily-korean/
-// @version      1.3.0
+// @version      1.4.0
 // @description  对接每日韩语 GitHub Pages 的 B 站原片：时间戳跳播、进度同步和单句循环。
 // @match        https://41-edu.github.io/daily-korean/*
 // @match        https://player.bilibili.com/player.html*
@@ -38,7 +38,7 @@ window.addEventListener("message",e=>{
   if(op==="probe"){probe();return;}
   if(op==="clear"||op==="togglePlayback")forward(op);
   if(op==="rate"&&rates.includes(e.data.rate))forward(op,{rate:e.data.rate});
-  if(op==="seek"&&Number.isFinite(start)&&start>=0&&start<bound)forward(op,{start});
+  if((op==="seek"||op==="position")&&Number.isFinite(start)&&start>=0&&start<bound)forward(op,{start});
   if(op==="loop"&&Number.isFinite(start)&&Number.isFinite(end)&&start>=0&&end>start&&end<=bound+.02)forward(op,{start,end});
   return;
  }
@@ -46,7 +46,7 @@ window.addEventListener("message",e=>{
  if(!f||!origins.has(e.origin)||e.source!==f.contentWindow||e.data?.source!=="daily-korean-bili-player-result"||e.data.episodeKey!==episodeKey)return;
  const op=e.data.op;
  if(op==="present"){if(linked!==e.origin)forward("probe",{},e.origin);return;}
- if(op==="ready"){linked=e.origin;window.postMessage({source:"daily-korean-bili-extension",op,version:3,rateControl:true,transportControl:true,paused:e.data.paused===true},SITE);return;}
+ if(op==="ready"){linked=e.origin;window.postMessage({source:"daily-korean-bili-extension",op,version:3,rateControl:true,transportControl:true,positionControl:true,paused:e.data.paused===true},SITE);return;}
  if(e.origin!==linked)return;
  if(op==="playbackState"&&typeof e.data.paused==="boolean")window.postMessage({source:"daily-korean-bili-extension",op,paused:e.data.paused},SITE);
  if(op==="transportBlocked")window.postMessage({source:"daily-korean-bili-extension",op},SITE);
@@ -141,6 +141,11 @@ function apply(){
   if(!pending){result("ready",{paused:v.paused||v.ended});publish(true);return;}
   const {op,start,end}=pending;pending=null;clearTimeout(timeout);
   if(!Number.isFinite(start)||start<0||start>=v.duration||op==="loop"&&!valid(start,end,v.duration)){active=null;result("error");return;}
+  if(op==="position"){
+    // Restore the playhead without interrupting playback the user already started.
+    if(v.paused){active=null;v.currentTime=start;publish(true);}
+    return;
+  }
   active=op==="loop"?{start,end,video:v}:null;
   v.currentTime=start;
   if(v.paused)v.play().then(schedule).catch(()=>result("blocked"));
@@ -169,7 +174,7 @@ window.addEventListener("message",e=>{
     result("rate",{rate:applyRate(v)?desiredRate:null});return;
   }
   if(op==="clear"){active=null;pending=null;clearTimeout(timeout);return;}
-  if(op!=="seek"&&op!=="loop")return;
+  if(op!=="seek"&&op!=="loop"&&op!=="position")return;
   pending={op,start,end};clearTimeout(timeout);
   timeout=setTimeout(()=>{if(pending){pending=null;result("error");}},7000);apply();
 });

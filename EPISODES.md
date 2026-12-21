@@ -1,6 +1,6 @@
 # DIDI 课程首页与发布流程
 
-- 公开首页 `/daily-korean/` 显示全部期数，按编号排列，不直接打开某一期。旧 `/daily-korean/archive/` 同样显示这份列表。首页只保留 DIDI 合集课程。
+- 公开首页 `/daily-korean/` 和兼容入口 `/daily-korean/archive/` 共用播客目录。新增播客：在 `episodes/podcasts.json` 注册 id 与 title，为新课在 `episodes/manifest.json` 指定同样的 seriesId（省略时为 didi）。每个播客的期数自动计算，课号仍全站唯一。浏览器仅在本机记住每期时间与句号，不上传；1.4+ 播放助手可在暂停状态定位，旧版仍可点击继续。
 - 001 固定链接是 `/daily-korean/practice/`；从 002 起用 `/daily-korean/episodes/NNN/`。两种链接均保留，所有课程都有「返回列表」。
 - **唯一课程界面模板**是 `tools/didi-lesson.template.html`，来自 001。每期的人机交互、手机布局、句法/词义展示、B 站播放助手协议全部共用；不要把上一期生成的 HTML 复制成新模板。
 - 经用户提交授权公开的字幕并完成对齐后，只加该期 `episodes/NNN/cues.js`（`globalThis.dailyKoreanLesson={"sentences":[...]};`）与 `episodes/manifest.json` 一条元数据。真实原片的 BVID、CID、P、时长、作者来源必须逐一核对。播放器默认用原来的 B 站标准嵌入，由已验证的 v3.1 助手跟踪；不要强制改成手机版 iframe。
