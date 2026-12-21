@@ -102,7 +102,6 @@ main>header>p:last-child{font-size:.88rem;margin:.13rem 0 0}
   main.notes-layout{grid-template:"title" auto "watch" auto "read" minmax(0,1fr)/minmax(0,1fr);width:min(980px,calc(100% - 1.6rem))}
   main.notes-layout>.player{padding:.28rem .52rem}
   main.notes-layout>.player .toolbar{margin:0}
-  main.notes-layout>.player #notesHint{margin-top:.16rem}
 }
 /* Keep the same playing frame connected; only its presentation changes. */
 main.notes-layout>.player{position:relative}
@@ -137,7 +136,7 @@ main.notes-layout>.player .toolbar{margin-top:0}
 </style><meta name="didi-player-compatibility" content="original-v3-bridge-v1"></head><body><main><header><div class="lesson-nav"><a class="lesson-back" href="/daily-korean/" aria-label="返回列表">← 返回列表</a><p class="eyebrow">DIDI 的播客 · 第 005 期 · 31:08</p></div><h1 lang="ko">캐나다에서 온 라이언님의 한국 워홀 후기</h1><p>加拿大来宾 Ryan 聊韩国打工度假</p></header>
 <section class="player" aria-label="B 站原片">
 <iframe class="frame" id="biliFrame" data-player-src="https://player.bilibili.com/player.html?bvid=BV1AnLq6EETe&amp;cid=39034488850&amp;p=5&amp;autoplay=0&amp;danmaku=0" title="DIDI 005 B 站原片" allow="autoplay https://player.bilibili.com https://www.bilibili.com; fullscreen https://player.bilibili.com https://www.bilibili.com; picture-in-picture https://player.bilibili.com https://www.bilibili.com" allowfullscreen></iframe>
-<div class="toolbar"><div class="modes" id="playModes" role="group" aria-label="播放控制"><button type="button" id="playToggle">播放</button><button type="button" id="sequence" aria-pressed="true">顺序播放</button><button type="button" id="loop" aria-pressed="false">单句播放</button><label class="speed">倍速 <select id="playRate" aria-label="播放倍速"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select></label></div><a href="https://www.bilibili.com/video/BV1AnLq6EETe/?p=5" target="_blank" rel="noopener noreferrer">在 B 站打开原片</a><button type="button" id="notesOnly" class="back" aria-pressed="false">只看字幕</button></div><p id="notesHint" class="hint" hidden>画面已隐藏，播放和时间戳照常。</p>
+<div class="toolbar"><div class="modes" id="playModes" role="group" aria-label="播放控制"><button type="button" id="playToggle">播放</button><button type="button" id="sequence" aria-pressed="true">顺序播放</button><button type="button" id="loop" aria-pressed="false">单句播放</button><label class="speed">倍速 <select id="playRate" aria-label="播放倍速"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select></label></div><a href="https://www.bilibili.com/video/BV1AnLq6EETe/?p=5" target="_blank" rel="noopener noreferrer">在 B 站打开原片</a><button type="button" id="notesOnly" class="back" aria-pressed="false">只看字幕</button></div>
 <p class="hint" id="transportHint" aria-live="polite" hidden><span id="transportStatus"></span> <a id="transportUpgrade" href="/daily-korean/downloads/Didi-Playback-Helper.user.js" target="_blank" rel="noopener" hidden>更新油猴脚本</a></p><p class="hint" id="rateHint" aria-live="polite" hidden><span id="rateStatus"></span> <a id="rateUpgrade" href="/daily-korean/downloads/Didi-Playback-Helper.user.js" target="_blank" rel="noopener" hidden>更新油猴脚本</a></p><p id="loopHint" class="hint" aria-live="polite" hidden></p><p class="hint" id="seekFallback" hidden><span id="seekFallbackText"></span> <a id="seekFallbackLink" target="_blank" rel="noopener noreferrer">从这一句打开 B 站</a></p></section>
 <section class="lyrics" aria-labelledby="titleLyrics"><div class="lyricHead"><h2 id="titleLyrics">中韩双语字幕</h2><a class="creator" href="https://www.youtube.com/watch?v=ruXNdsFEZMo" target="_blank" rel="noopener noreferrer">Didi · YouTube 原片</a><button type="button" id="back" class="back" hidden>回到当前句</button></div>
 <div class="lyricView" id="lyricView" tabindex="0" aria-label="可滚动的逐句字幕"><div class="spacer" aria-hidden="true"></div><div id="sentences"></div><div class="spacer" aria-hidden="true"></div></div></section>
@@ -189,7 +188,6 @@ function applyNotes(next){
   toggle.setAttribute("aria-pressed",String(notes));
   toggle.setAttribute("aria-controls","biliFrame");
   toggle.textContent=notes?"显示画面":"只看字幕";
-  g("notesHint").hidden=!notes;
   f.closest("main").classList.toggle("notes-layout",notes);
   if(notes){f.setAttribute("aria-hidden","true");f.setAttribute("tabindex","-1");}
   else{f.removeAttribute("aria-hidden");f.removeAttribute("tabindex");}
