@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Didi 单句播放助手 · 电脑与手机
 // @namespace    https://41-edu.github.io/daily-korean/
-// @version      1.2.0
+// @version      1.3.0
 // @description  对接每日韩语 GitHub Pages 的 B 站原片：时间戳跳播、进度同步和单句循环。
 // @match        https://41-edu.github.io/daily-korean/*
 // @match        https://player.bilibili.com/player.html*
@@ -54,7 +54,11 @@ window.addEventListener("message",e=>{
  if(op==="blocked"||op==="error")window.postMessage({source:"daily-korean-bili-extension",op,version:3},SITE);
  else if(op==="time"&&Number.isFinite(e.data.time)&&e.data.time>=0&&e.data.time<=(durationFor(episodeKey)??14400)+.6)window.postMessage({source:"daily-korean-bili-extension",op,time:e.data.time},SITE);
 });
-const f=document.getElementById("biliFrame");if(f)f.addEventListener("load",()=>{linked=null;probe();});
+const f=document.getElementById("biliFrame");
+if(f){
+ f.addEventListener("load",()=>{linked=null;probe();});
+ window.postMessage({source:"daily-korean-bili-extension",op:"userscriptPresent"},SITE);
+}
 probe();for(const n of [250,1000,2600])setTimeout(probe,n);
 }
 (() => {
