@@ -113,6 +113,21 @@
       "durationSeconds": 2991,
       "publisherId": "5bLWnJ83nTQ",
       "publisherLabel": "Didi · YouTube 原片"
+    },
+    {
+      "number": 9,
+      "titleKo": "부산에 '워케이션'을 다녀왔어요 🌊 + 여러분들도 할 수 있어요!!!",
+      "titleZh": "去釜山远程办公度假",
+      "duration": "33:33",
+      "path": "episodes/009/",
+      "bvid": "BV1AnLq6EETe",
+      "cid": "39216154301",
+      "part": 9,
+      "dataPath": "episodes/009/cues.js",
+      "durationSeconds": 2013,
+      "publisherId": "1U2LA0DIqts",
+      "publisherLabel": "Didi · YouTube 原片",
+      "scriptURL": "https://drive.google.com/file/d/119ZQgJ9c3iPzXXWy1uw6ozBnzO2p36kQ/view?usp=drive_link"
     }
   ]
 }
