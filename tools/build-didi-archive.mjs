@@ -1,6 +1,7 @@
 import {readFileSync, writeFileSync, mkdirSync} from "node:fs";
 import {dirname, resolve} from "node:path";
 import {fileURLToPath} from "node:url";
+import {createHash} from "node:crypto";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const folder="/daily-korean/";
 const read=p=>readFileSync(resolve(root,p),"utf8");
@@ -15,6 +16,8 @@ if(!Array.isArray(shows)||!shows.length||shows.some(x=>!x||!/^[a-z0-9-]{1,48}$/.
     new Set(shows.map(x=>x.id)).size!==shows.length||!shows.some(x=>x.id==="didi"))throw Error("Invalid podcast catalog");
 const byShow=new Map(shows.map(x=>[x.id,x]));
 const episodes=manifest.episodes.map(e=>({...e,seriesId:e.seriesId??"didi"})).toSorted((a,b)=>a.number-b.number);
+const syntaxSource=read("episodes/school-syntax.js").trim();
+const syntaxRows=JSON.parse(syntaxSource.slice("globalThis.dailyKoreanSchoolSyntax=".length,-1));
 const seen=new Set(), total=[];
 for(const e of episodes){
  const n=e.number, tag=label(n);
@@ -43,7 +46,8 @@ for(const e of episodes){
    PLAYER_URL:esc(player),ORIGINAL_BILI_URL:esc(orig),ORIGINAL_BILI_JS:orig,
    DATA_URL:esc(folder+e.dataPath),AUTHOR_URL:esc("https://www.youtube.com/watch?v="+e.publisherId),
    AUTHOR_LABEL:esc(e.publisherLabel),TIME_CAP:String(e.durationSeconds+.6)};
- const compiled=template.replace(/\{\{([A-Z_]+)\}\}/g,(_,k)=>{if(!(k in fields))throw Error("Unknown template field "+k);return fields[k];});
+ const syntaxRev=createHash("sha256").update(JSON.stringify(syntaxRows[tag]??{})).digest("hex").slice(0,12);
+ const compiled=template.replace(/\{\{([A-Z_]+)\}\}/g,(_,k)=>{if(!(k in fields))throw Error("Unknown template field "+k);return fields[k];}).replace("school-syntax.js?v=5","school-syntax.js?v=5-"+tag+"-"+syntaxRev);
  if(!compiled.includes("id=\"biliFrame\"")||compiled.includes("{{")||!compiled.includes("original-v3-bridge-v1"))throw Error("Bad lesson template");
  write(e.path+"index.html",compiled);
 }
