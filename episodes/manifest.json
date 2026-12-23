@@ -128,6 +128,21 @@
       "publisherId": "1U2LA0DIqts",
       "publisherLabel": "Didi · YouTube 原片",
       "scriptURL": "https://drive.google.com/file/d/119ZQgJ9c3iPzXXWy1uw6ozBnzO2p36kQ/view?usp=drive_link"
+    },
+    {
+      "number": 10,
+      "titleKo": "미얀마에서 온 모리안 님의 한국 정착기 🇲🇲 | 한국어로 세계일주 ep.1",
+      "titleZh": "来自缅甸的莫里安在韩国定居",
+      "duration": "30:19",
+      "path": "episodes/010/",
+      "bvid": "BV1AnLq6EETe",
+      "cid": "39216285161",
+      "part": 10,
+      "dataPath": "episodes/010/cues.js",
+      "durationSeconds": 1819,
+      "publisherId": "XG676rAd9vo",
+      "publisherLabel": "Didi · YouTube 原片",
+      "scriptURL": "https://drive.google.com/file/d/1dWUetnnpbiaWVO5ToiSZf6DZHHgQAnSX/view?usp=sharing"
     }
   ]
 }
