@@ -143,6 +143,21 @@
       "publisherId": "XG676rAd9vo",
       "publisherLabel": "Didi · YouTube 原片",
       "scriptURL": "https://drive.google.com/file/d/1dWUetnnpbiaWVO5ToiSZf6DZHHgQAnSX/view?usp=sharing"
+    },
+    {
+      "number": 11,
+      "titleKo": "【Goodnight Podcast】 자기 전에 듣는 팟캐스트 💤 | 1시간 토크",
+      "titleZh": "睡前的一小时韩语播客",
+      "duration": "01:00:05",
+      "path": "episodes/011/",
+      "bvid": "BV1AnLq6EETe",
+      "cid": "39397362011",
+      "part": 11,
+      "dataPath": "episodes/011/cues.js",
+      "durationSeconds": 3605,
+      "publisherId": "uhJs2t6RZ_g",
+      "publisherLabel": "Didi · YouTube 原片",
+      "scriptURL": "https://drive.google.com/file/d/1paFnFTdlUu4QfFd01cIXtjhNXleSYH-S/view?usp=drive_link"
     }
   ]
 }
